@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Busy Isn't Active</title>
+<style>html,body{margin:0;background:light-dark(#ffffff,#121513);color-scheme:light dark}</style></head>
+<body>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+const RAW = [["2026-10-12","Amira",0,0,"Cloudy",1,5570,6.0,"Working (barista)",6.0,"Cafe",0.0,2,0.0],["2026-10-12","Amira",0,1,"Sunny",7,1710,8.0,"Relaxing",2.5,"Home",2.0,5,0.0],["2026-10-12","Amira",0,2,"Sunny",2,600,4.5,"Relaxing",3.75,"Home",0.0,2,0.0],["2026-10-12","Naaila",1,0,"Cloudy",1,1900,2.5,"Studying",1.75,"Home",0.0,4,1.75],["2026-10-12","Naaila",1,1,"Sunny",7,2360,4.0,"Studying",4.0,"Home",0.0,3,0.0],["2026-10-12","Naaila",1,2,"Sunny",2,4280,4.5,"Working (gym staff)",4.0,"Gym",0.0,4,0.0],["2026-10-12","Ubaid",0,0,"Cloudy",1,1160,2.0,"Sleeping / getting ready",3.5,"Home",0.0,4,0.0],["2026-10-12","Ubaid",0,1,"Sunny",7,1590,3.5,"Fixing cars",3.0,"Garage",0.0,4,0.0],["2026-10-12","Ubaid",0,2,"Sunny",2,1100,3.5,"Studying",2.25,"Home",0.0,3,0.0],["2026-10-12","Abdul",0,0,"Cloudy",1,440,2.0,"Studying",3.25,"Library",0.0,3,0.0],["2026-10-12","Abdul",0,1,"Sunny",7,1540,4.5,"Studying",3.0,"Library",0.0,3,0.0],["2026-10-12","Abdul",0,2,"Sunny",2,1690,4.0,"Hanging out with friends",3.75,"Mall",0.0,4,0.0],["2026-10-12","Annie",1,0,"Cloudy",1,2360,2.5,"Studying",2.25,"Home",0.0,3,0.75],["2026-10-12","Annie",1,1,"Sunny",7,2110,3.0,"Studying",4.0,"Library",0.0,4,1.25],["2026-10-12","Annie",1,2,"Sunny",2,3200,4.5,"Hanging out with friends",3.0,"Downtown",0.0,3,0.0],["2026-10-13","Amira",1,0,"Sunny",4,4330,5.0,"Sleeping / getting ready",1.5,"Home",1.0,4,1.25],["2026-10-13","Amira",1,1,"Sunny",11,1890,4.0,"Relaxing",2.75,"Home",0.0,4,1.25],["2026-10-13","Amira",1,2,"Sunny",5,2470,4.0,"Hanging out with friends",2.5,"Friend's place",0.0,3,0.0],["2026-10-13","Naaila",1,0,"Sunny",4,2790,4.5,"Sleeping / getting ready",3.0,"Home",1.75,5,0.0],["2026-10-13","Naaila",1,1,"Sunny",11,2200,3.0,"Attending class",2.75,"Campus",0.0,2,2.75],["2026-10-13","Naaila",1,2,"Sunny",5,2730,3.0,"Relaxing",2.75,"Home",0.0,3,0.0],["2026-10-13","Ubaid",1,0,"Sunny",4,1740,3.5,"Sleeping / getting ready",1.5,"Home",0.0,4,1.25],["2026-10-13","Ubaid",1,1,"Sunny",11,2790,3.5,"Fixing cars",2.0,"Garage",0.0,3,0.0],["2026-10-13","Ubaid",1,2,"Sunny",5,3380,4.0,"Fixing cars",2.75,"Garage",0.0,2,0.0],["2026-10-13","Abdul",1,0,"Sunny",4,1320,2.5,"Attending class",2.75,"Campus",0.0,4,2.75],["2026-10-13","Abdul",1,1,"Sunny",11,2690,6.5,"Attending class",2.5,"Campus",1.75,4,2.5],["2026-10-13","Abdul",1,2,"Sunny",5,1570,3.5,"Hanging out with friends",4.5,"Mall",0.0,2,0.0],["2026-10-13","Annie",1,0,"Sunny",4,3260,7.0,"Exercising (gym)",1.75,"Gym",1.75,4,1.25],["2026-10-13","Annie",1,1,"Sunny",11,2570,4.5,"Studying",3.25,"Library",0.0,4,1.25],["2026-10-13","Annie",1,2,"Sunny",5,2920,3.5,"Hanging out with friends",3.25,"Coffee shop",0.0,4,0.0],["2026-10-14","Amira",0,0,"Sunny",8,670,2.5,"Sleeping / getting ready",3.0,"Home",0.0,4,0.0],["2026-10-14","Amira",0,1,"Sunny",15,5690,6.0,"Working (barista)",5.0,"Cafe",0.0,3,0.0],["2026-10-14","Amira",0,2,"Sunny",9,2450,6.0,"Studying",2.0,"Library",1.25,3,0.0],["2026-10-14","Naaila",1,0,"Sunny",8,5330,6.5,"Attending class",1.75,"Campus",2.25,5,1.75],["2026-10-14","Naaila",1,1,"Sunny",15,1430,4.0,"Studying",3.0,"Home",0.0,3,0.0],["2026-10-14","Naaila",1,2,"Sunny",9,4170,4.5,"Working (gym staff)",4.0,"Gym",0.0,4,0.0],["2026-10-14","Ubaid",0,0,"Sunny",8,1210,2.5,"Sleeping / getting ready",3.5,"Home",0.0,3,0.0],["2026-10-14","Ubaid",0,1,"Sunny",15,2650,6.5,"Relaxing",2.25,"Home",1.25,5,0.0],["2026-10-14","Ubaid",0,2,"Sunny",9,2780,4.5,"Relaxing",2.0,"Home",0.0,2,0.0],["2026-10-14","Abdul",0,0,"Sunny",8,1590,5.0,"Sleeping / getting ready",2.5,"Home",1.5,4,0.0],["2026-10-14","Abdul",0,1,"Sunny",15,2050,3.0,"Hanging out with friends",4.0,"Friend's place",0.0,4,0.0],["2026-10-14","Abdul",0,2,"Sunny",9,2310,3.5,"Hanging out with friends",6.0,"Mall",0.0,4,0.0],["2026-10-14","Annie",1,0,"Sunny",8,5930,4.0,"Sleeping / getting ready",1.75,"Home",1.0,4,0.75],["2026-10-14","Annie",1,1,"Sunny",15,1820,4.0,"Studying",3.75,"Home",0.0,3,1.25],["2026-10-14","Annie",1,2,"Sunny",9,2690,3.5,"Hanging out with friends",3.0,"Downtown",0.0,4,0.0],["2026-10-15","Amira",1,0,"Sunny",8,1220,4.0,"Relaxing",1.75,"Home",0.0,3,1.25],["2026-10-15","Amira",1,1,"Sunny",17,2050,3.0,"Relaxing",2.5,"Home",0.0,3,1.25],["2026-10-15","Amira",1,2,"Sunny",10,1340,2.5,"Relaxing",4.25,"Home",0.0,3,0.0],["2026-10-15","Naaila",1,0,"Sunny",8,2550,4.5,"Sleeping / getting ready",3.25,"Home",1.5,3,0.0],["2026-10-15","Naaila",1,1,"Sunny",17,2930,4.0,"Attending class",2.75,"Campus",0.0,3,2.75],["2026-10-15","Naaila",1,2,"Sunny",10,1580,3.0,"Relaxing",4.0,"Home",0.0,4,0.0],["2026-10-15","Ubaid",1,0,"Sunny",8,2320,2.5,"Fixing cars",2.25,"Garage",0.0,4,1.25],["2026-10-15","Ubaid",1,1,"Sunny",17,2520,7.5,"Relaxing",3.0,"Home",1.5,4,0.0],["2026-10-15","Ubaid",1,2,"Sunny",10,2560,4.0,"Fixing cars",3.0,"Garage",0.0,3,0.0],["2026-10-15","Abdul",1,0,"Sunny",8,1270,4.0,"Attending class",2.75,"Campus",0.0,3,2.75],["2026-10-15","Abdul",1,1,"Sunny",17,2200,7.0,"Attending class",2.5,"Campus",1.25,4,2.5],["2026-10-15","Abdul",1,2,"Sunny",10,1860,3.0,"Hanging out with friends",5.25,"Friend's place",0.0,3,0.0],["2026-10-15","Annie",1,0,"Sunny",8,6000,5.0,"Relaxing",1.75,"Home",1.0,5,1.25],["2026-10-15","Annie",1,1,"Sunny",17,2770,4.0,"Studying",2.0,"Home",0.0,3,1.25],["2026-10-15","Annie",1,2,"Sunny",10,2280,3.5,"Hanging out with friends",2.75,"Coffee shop",0.0,3,0.0],["2026-10-16","Amira",1,0,"Sunny",11,1280,4.0,"Attending class",2.75,"Campus",0.0,2,2.75],["2026-10-16","Amira",1,1,"Windy",21,1930,6.0,"Studying",3.25,"Library",1.75,4,0.0],["2026-10-16","Amira",1,2,"Windy",13,2030,3.5,"Relaxing",4.0,"Home",0.0,2,0.0],["2026-10-16","Naaila",1,0,"Sunny",11,2900,7.0,"Exercising (gym)",1.75,"Gym",1.75,4,1.75],["2026-10-16","Naaila",1,1,"Windy",21,1540,3.0,"Relaxing",3.0,"Home",0.0,3,0.0],["2026-10-16","Naaila",1,2,"Windy",13,4340,5.0,"Working (gym staff)",4.0,"Gym",0.0,4,0.0],["2026-10-16","Ubaid",1,0,"Sunny",11,2020,3.0,"Attending class",2.75,"Campus",0.0,1,2.75],["2026-10-16","Ubaid",1,1,"Windy",21,3760,3.0,"Fixing cars",2.5,"Garage",0.0,4,0.0],["2026-10-16","Ubaid",1,2,"Windy",13,2660,3.5,"Fixing cars",1.5,"Garage",0.0,4,0.0],["2026-10-16","Abdul",1,0,"Sunny",11,1270,3.5,"Attending class",1.75,"Campus",0.0,4,1.75],["2026-10-16","Abdul",1,1,"Windy",21,2220,6.5,"Studying",2.0,"Library",1.5,4,1.75],["2026-10-16","Abdul",1,2,"Windy",13,1510,4.0,"Hanging out with friends",3.25,"Friend's place",0.0,3,0.0],["2026-10-16","Annie",1,0,"Sunny",11,1800,2.5,"Studying",2.25,"Home",0.0,4,0.75],["2026-10-16","Annie",1,1,"Windy",21,1560,3.5,"Studying",4.75,"Library",0.0,4,0.0],["2026-10-16","Annie",1,2,"Windy",13,2170,3.0,"Hanging out with friends",3.5,"Coffee shop",0.0,2,0.0],["2026-10-17","Amira",0,0,"Sunny",6,6380,4.5,"Working (barista)",6.0,"Cafe",0.0,4,0.0],["2026-10-17","Amira",0,1,"Windy",20,870,4.0,"Studying",3.5,"Library",0.0,3,0.0],["2026-10-17","Amira",0,2,"Windy",6,900,3.0,"Relaxing",6.0,"Home",0.0,4,0.0],["2026-10-17","Naaila",0,0,"Sunny",6,2400,2.5,"Studying",2.0,"Library",0.0,4,0.0],["2026-10-17","Naaila",0,1,"Windy",20,1190,4.5,"Studying",6.0,"Home",0.0,3,0.0],["2026-10-17","Naaila",0,2,"Windy",6,790,4.5,"Studying",6.0,"Library",0.0,2,0.0],["2026-10-17","Ubaid",0,0,"Sunny",6,2290,5.0,"Sleeping / getting ready",2.5,"Home",1.25,4,0.0],["2026-10-17","Ubaid",0,1,"Windy",20,2480,3.0,"Fixing cars",2.25,"Garage",0.0,4,0.0],["2026-10-17","Ubaid",0,2,"Windy",6,2710,3.5,"Fixing cars",2.0,"Garage",0.0,4,0.0],["2026-10-17","Abdul",0,0,"Sunny",6,2440,3.0,"Sleeping / getting ready",3.5,"Home",0.75,5,0.0],["2026-10-17","Abdul",0,1,"Windy",20,1090,3.5,"Studying",3.75,"Home",0.0,3,0.0],["2026-10-17","Abdul",0,2,"Windy",6,1020,3.0,"Studying",2.75,"Home",0.0,3,0.0],["2026-10-17","Annie",0,0,"Sunny",6,4490,2.5,"Sleeping / getting ready",3.0,"Home",0.75,4,0.0],["2026-10-17","Annie",0,1,"Windy",20,2750,6.5,"Studying",2.0,"Home",1.5,4,0.0],["2026-10-17","Annie",0,2,"Windy",6,1340,3.5,"Relaxing",2.25,"Home",0.0,3,0.0],["2026-10-18","Amira",0,0,"Sunny",4,470,2.0,"Sleeping / getting ready",2.0,"Home",0.0,5,0.0],["2026-10-18","Amira",0,1,"Sunny",13,4980,6.5,"Working (barista)",3.0,"Cafe",1.25,5,0.0],["2026-10-18","Amira",0,2,"Cloudy",6,820,2.5,"Relaxing",5.25,"Home",0.0,3,0.0],["2026-10-18","Naaila",0,0,"Sunny",4,2370,5.0,"Sleeping / getting ready",2.5,"Home",1.75,4,0.0],["2026-10-18","Naaila",0,1,"Sunny",13,4550,3.5,"Working (gym staff)",3.0,"Gym",0.0,4,0.0],["2026-10-18","Naaila",0,2,"Cloudy",6,2040,4.0,"Relaxing",2.75,"Home",0.0,3,0.0],["2026-10-18","Ubaid",0,0,"Sunny",4,2520,5.5,"Sleeping / getting ready",3.0,"Home",2.0,4,0.0],["2026-10-18","Ubaid",0,1,"Sunny",13,3660,4.5,"Fixing cars",2.75,"Garage",0.0,4,0.0],["2026-10-18","Ubaid",0,2,"Cloudy",6,2760,3.0,"Fixing cars",3.0,"Garage",0.0,3,0.0],["2026-10-18","Abdul",0,0,"Sunny",4,190,2.0,"Studying",3.75,"Library",0.0,5,0.0],["2026-10-18","Abdul",0,1,"Sunny",13,1330,4.5,"Studying",3.0,"Library",0.0,4,0.0],["2026-10-18","Abdul",0,2,"Cloudy",6,2680,3.5,"Hanging out with friends",3.75,"Friend's place",0.0,2,0.0],["2026-10-18","Annie",0,0,"Sunny",4,4240,3.5,"Sleeping / getting ready",3.0,"Home",0.75,5,0.0],["2026-10-18","Annie",0,1,"Sunny",13,2940,6.5,"Studying",4.0,"Library",2.0,4,0.0],["2026-10-18","Annie",0,2,"Cloudy",6,1860,4.5,"Studying",2.75,"Library",0.0,3,0.0],["2026-10-19","Amira",0,0,"Cloudy",3,5550,5.5,"Working (barista)",6.0,"Cafe",0.0,3,0.0],["2026-10-19","Amira",0,1,"Cloudy",9,470,4.0,"Relaxing",3.25,"Home",0.0,2,0.0],["2026-10-19","Amira",0,2,"Cloudy",4,1850,2.5,"Hanging out with friends",3.75,"Friend's place",0.0,4,0.0],["2026-10-19","Naaila",1,0,"Cloudy",3,2390,6.0,"Attending class",1.75,"Campus",1.5,4,1.75],["2026-10-19","Naaila",1,1,"Cloudy",9,580,2.5,"Studying",4.75,"Home",0.0,4,0.0],["2026-10-19","Naaila",1,2,"Cloudy",4,5720,6.0,"Working (gym staff)",4.0,"Gym",0.0,2,0.0],["2026-10-19","Ubaid",0,0,"Cloudy",3,1810,5.0,"Sleeping / getting ready",3.75,"Home",1.5,4,0.0],["2026-10-19","Ubaid",0,1,"Cloudy",9,1790,3.0,"Studying",2.25,"Home",0.0,3,0.0],["2026-10-19","Ubaid",0,2,"Cloudy",4,3820,3.0,"Eating / errands",2.0,"Auto parts store",0.0,3,0.0],["2026-10-19","Abdul",0,0,"Cloudy",3,290,2.5,"Studying",4.0,"Home",0.0,3,0.0],["2026-10-19","Abdul",0,1,"Cloudy",9,1400,4.5,"Hanging out with friends",3.25,"Friend's place",0.0,4,0.0],["2026-10-19","Abdul",0,2,"Cloudy",4,2190,4.5,"Studying",2.0,"Home",0.0,3,0.0],["2026-10-19","Annie",1,0,"Cloudy",3,4520,4.5,"Studying",2.25,"Home",0.5,4,0.75],["2026-10-19","Annie",1,1,"Cloudy",9,2620,4.5,"Hanging out with friends",1.5,"Coffee shop",0.0,2,1.25],["2026-10-19","Annie",1,2,"Cloudy",4,2730,4.0,"Studying",3.25,"Home",0.0,3,0.0],["2026-10-20","Amira",1,0,"Sunny",4,1180,3.0,"Studying",2.5,"Library",0.0,4,1.25],["2026-10-20","Amira",1,1,"Sunny",11,2010,4.0,"Relaxing",2.5,"Home",0.0,4,1.25],["2026-10-20","Amira",1,2,"Sunny",5,3050,4.0,"Hanging out with friends",4.0,"Friend's place",0.0,3,0.0],["2026-10-20","Naaila",1,0,"Sunny",4,6180,8.0,"Sleeping / getting ready",3.0,"Home",2.75,5,0.0],["2026-10-20","Naaila",1,1,"Sunny",11,1730,4.5,"Attending class",2.75,"Campus",0.0,2,2.75],["2026-10-20","Naaila",1,2,"Sunny",5,2110,3.0,"Relaxing",2.0,"Home",0.0,3,0.0],["2026-10-20","Ubaid",1,0,"Sunny",4,1870,2.5,"Sleeping / getting ready",2.0,"Home",0.0,3,1.25],["2026-10-20","Ubaid",1,1,"Sunny",11,1900,3.5,"Hanging out with friends",2.25,"Friend's place",0.0,4,0.0],["2026-10-20","Ubaid",1,2,"Sunny",5,2870,4.0,"Fixing cars",1.75,"Garage",0.0,3,0.0],["2026-10-20","Abdul",1,0,"Sunny",4,1410,2.5,"Attending class",2.75,"Campus",0.0,4,2.75],["2026-10-20","Abdul",1,1,"Sunny",11,1520,3.0,"Attending class",2.5,"Campus",0.0,2,2.5],["2026-10-20","Abdul",1,2,"Sunny",5,1780,4.0,"Hanging out with friends",4.75,"Friend's place",0.0,3,0.0],["2026-10-20","Annie",1,0,"Sunny",4,6910,6.0,"Relaxing",1.5,"Home",1.25,4,1.25],["2026-10-20","Annie",1,1,"Sunny",11,2050,3.5,"Studying",1.5,"Home",0.0,4,1.25],["2026-10-20","Annie",1,2,"Sunny",5,2090,4.0,"Studying",3.0,"Library",0.0,3,0.0],["2026-10-21","Amira",0,0,"Sunny",8,400,2.5,"Sleeping / getting ready",2.0,"Home",0.0,4,0.0],["2026-10-21","Amira",0,1,"Sunny",18,5640,5.5,"Working (barista)",5.0,"Cafe",0.0,2,0.0],["2026-10-21","Amira",0,2,"Sunny",11,1940,3.0,"Hanging out with friends",4.5,"Friend's place",0.0,3,0.0],["2026-10-21","Naaila",1,0,"Sunny",8,1940,2.5,"Relaxing",2.25,"Home",0.0,4,1.75],["2026-10-21","Naaila",1,1,"Sunny",18,1720,4.0,"Hanging out with friends",3.0,"Downtown",0.0,3,0.0],["2026-10-21","Naaila",1,2,"Sunny",11,5090,5.5,"Working (gym staff)",4.0,"Gym",0.0,3,0.0],["2026-10-21","Ubaid",0,0,"Sunny",8,1670,4.5,"Sleeping / getting ready",3.75,"Home",1.5,5,0.0],["2026-10-21","Ubaid",0,1,"Sunny",18,2420,3.5,"Fixing cars",2.5,"Garage",0.0,3,0.0],["2026-10-21","Ubaid",0,2,"Sunny",11,1710,4.5,"Relaxing",2.25,"Home",0.0,4,0.0],["2026-10-21","Abdul",0,0,"Sunny",8,400,2.0,"Studying",3.0,"Library",0.0,5,0.0],["2026-10-21","Abdul",0,1,"Sunny",18,2270,7.5,"Studying",2.5,"Home",1.5,5,0.0],["2026-10-21","Abdul",0,2,"Sunny",11,660,3.0,"Studying",4.5,"Library",0.0,3,0.0],["2026-10-21","Annie",1,0,"Sunny",8,5810,4.5,"Relaxing",2.0,"Home",1.0,3,0.75],["2026-10-21","Annie",1,1,"Sunny",18,2730,4.5,"Hanging out with friends",4.0,"Downtown",0.0,3,1.25],["2026-10-21","Annie",1,2,"Sunny",11,1860,5.0,"Relaxing",3.25,"Home",0.0,3,0.0],["2026-10-22","Amira",1,0,"Cloudy",6,1700,3.0,"Studying",2.5,"Home",0.0,2,1.25],["2026-10-22","Amira",1,1,"Rain",15,3030,6.5,"Exercising (gym)",1.5,"Gym",1.5,4,1.25],["2026-10-22","Amira",1,2,"Rain",8,1400,3.0,"Relaxing",4.5,"Home",0.0,4,0.0],["2026-10-22","Naaila",1,0,"Cloudy",6,1560,4.0,"Sleeping / getting ready",3.5,"Home",1.5,3,0.0],["2026-10-22","Naaila",1,1,"Rain",15,2800,2.5,"Attending class",2.75,"Campus",0.0,3,2.75],["2026-10-22","Naaila",1,2,"Rain",8,2420,3.5,"Relaxing",3.0,"Home",0.0,5,0.0],["2026-10-22","Ubaid",1,0,"Cloudy",6,2800,4.0,"Fixing cars",1.5,"Garage",0.0,4,1.25],["2026-10-22","Ubaid",1,1,"Rain",15,1090,4.5,"Relaxing",4.0,"Home",0.0,3,0.0],["2026-10-22","Ubaid",1,2,"Rain",8,2160,3.5,"Fixing cars",1.0,"Garage",0.0,4,0.0],["2026-10-22","Abdul",1,0,"Cloudy",6,1410,3.5,"Attending class",2.75,"Campus",0.0,2,2.75],["2026-10-22","Abdul",1,1,"Rain",15,2140,7.5,"Attending class",2.5,"Campus",1.5,3,2.5],["2026-10-22","Abdul",1,2,"Rain",8,1070,4.5,"Relaxing",3.0,"Home",0.0,4,0.0],["2026-10-22","Annie",1,0,"Cloudy",6,3990,7.0,"Exercising (gym)",1.75,"Gym",1.75,4,1.25],["2026-10-22","Annie",1,1,"Rain",15,2690,4.0,"Studying",1.75,"Library",0.0,3,1.25],["2026-10-22","Annie",1,2,"Rain",8,2860,4.0,"Hanging out with friends",4.0,"Downtown",0.0,4,0.0],["2026-10-23","Amira",1,0,"Rain",0,1880,4.0,"Attending class",2.75,"Campus",0.0,4,2.75],["2026-10-23","Amira",1,1,"Windy",5,2650,5.5,"Studying",2.5,"Library",1.5,4,0.0],["2026-10-23","Amira",1,2,"Windy",1,1610,3.0,"Relaxing",2.0,"Home",0.0,3,0.0],["2026-10-23","Naaila",1,0,"Rain",0,1750,2.5,"Studying",1.75,"Home",0.0,3,1.75],["2026-10-23","Naaila",1,1,"Windy",5,2190,5.0,"Studying",4.5,"Home",1.5,3,0.0],["2026-10-23","Naaila",1,2,"Windy",1,4590,5.0,"Working (gym staff)",4.0,"Gym",0.0,2,0.0],["2026-10-23","Ubaid",1,0,"Rain",0,1150,3.0,"Attending class",2.75,"Campus",0.0,3,2.75],["2026-10-23","Ubaid",1,1,"Windy",5,690,2.5,"Studying",3.25,"Home",0.0,3,0.0],["2026-10-23","Ubaid",1,2,"Windy",1,1740,5.0,"Fixing cars",2.75,"Garage",0.0,5,0.0],["2026-10-23","Abdul",1,0,"Rain",0,2040,6.0,"Exercising (gym)",1.75,"Gym",1.75,4,1.75],["2026-10-23","Abdul",1,1,"Windy",5,3890,5.0,"Attending class",1.75,"Campus",0.75,5,1.75],["2026-10-23","Abdul",1,2,"Windy",1,880,4.5,"Studying",5.25,"Library",0.0,3,0.0],["2026-10-23","Annie",1,0,"Rain",0,5440,4.5,"Sleeping / getting ready",1.75,"Home",1.0,3,0.75],["2026-10-23","Annie",1,1,"Windy",5,2860,7.5,"Studying",3.75,"Library",2.0,4,0.0],["2026-10-23","Annie",1,2,"Windy",1,2450,4.0,"Hanging out with friends",2.75,"Coffee shop",0.0,2,0.0],["2026-10-24","Amira",0,0,"Cloudy",-4,5530,6.5,"Working (barista)",6.0,"Cafe",0.0,3,0.0],["2026-10-24","Amira",0,1,"Cloudy",1,1960,7.0,"Relaxing",4.0,"Home",1.75,3,0.0],["2026-10-24","Amira",0,2,"Cloudy",-3,2440,3.0,"Hanging out with friends",2.5,"Friend's place",0.0,3,0.0],["2026-10-24","Naaila",0,0,"Cloudy",-4,1970,5.5,"Sleeping / getting ready",2.75,"Home",1.25,4,0.0],["2026-10-24","Naaila",0,1,"Cloudy",1,2880,4.5,"Hanging out with friends",2.75,"Downtown",0.0,3,0.0],["2026-10-24","Naaila",0,2,"Cloudy",-3,1860,3.5,"Studying",4.0,"Library",0.0,4,0.0],["2026-10-24","Ubaid",0,0,"Cloudy",-4,2350,5.5,"Sleeping / getting ready",2.5,"Home",1.75,3,0.0],["2026-10-24","Ubaid",0,1,"Cloudy",1,1480,2.5,"Studying",3.0,"Home",0.0,4,0.0],["2026-10-24","Ubaid",0,2,"Cloudy",-3,1610,3.5,"Studying",2.5,"Home",0.0,2,0.0],["2026-10-24","Abdul",0,0,"Cloudy",-4,1150,2.5,"Hanging out with friends",2.75,"Friend's place",0.0,3,0.0],["2026-10-24","Abdul",0,1,"Cloudy",1,2040,5.5,"Studying",2.25,"Home",1.25,3,0.0],["2026-10-24","Abdul",0,2,"Cloudy",-3,820,3.5,"Studying",5.25,"Home",0.0,1,0.0],["2026-10-24","Annie",0,0,"Cloudy",-4,430,2.0,"Studying",3.25,"Home",0.0,4,0.0],["2026-10-24","Annie",0,1,"Cloudy",1,1080,3.5,"Studying",5.75,"Home",0.0,2,0.0],["2026-10-24","Annie",0,2,"Cloudy",-3,3280,3.0,"Hanging out with friends",3.75,"Coffee shop",0.0,3,0.0],["2026-10-25","Amira",0,0,"Cloudy",-2,3370,3.5,"Sleeping / getting ready",3.75,"Home",1.0,4,0.0],["2026-10-25","Amira",0,1,"Cloudy",1,4790,8.5,"Working (barista)",3.0,"Cafe",1.75,4,0.0],["2026-10-25","Amira",0,2,"Cloudy",-1,1120,4.0,"Relaxing",2.75,"Home",0.0,2,0.0],["2026-10-25","Naaila",0,0,"Cloudy",-2,500,2.5,"Sleeping / getting ready",3.0,"Home",0.0,4,0.0],["2026-10-25","Naaila",0,1,"Cloudy",1,5090,5.0,"Working (gym staff)",3.0,"Gym",0.0,4,0.0],["2026-10-25","Naaila",0,2,"Cloudy",-1,2260,4.5,"Studying",1.75,"Library",0.0,1,0.0],["2026-10-25","Ubaid",0,0,"Cloudy",-2,2020,5.0,"Sleeping / getting ready",3.0,"Home",1.75,3,0.0],["2026-10-25","Ubaid",0,1,"Cloudy",1,2820,4.0,"Fixing cars",3.0,"Garage",0.0,4,0.0],["2026-10-25","Ubaid",0,2,"Cloudy",-1,1610,4.0,"Fixing cars",4.0,"Garage",0.0,3,0.0],["2026-10-25","Abdul",0,0,"Cloudy",-2,1340,2.0,"Hanging out with friends",3.5,"Mall",0.0,4,0.0],["2026-10-25","Abdul",0,1,"Cloudy",1,1620,2.5,"Studying",2.5,"Home",0.0,4,0.0],["2026-10-25","Abdul",0,2,"Cloudy",-1,1640,3.0,"Studying",3.25,"Home",0.0,3,0.0],["2026-10-25","Annie",0,0,"Cloudy",-2,800,3.0,"Studying",3.5,"Library",0.0,4,0.0],["2026-10-25","Annie",0,1,"Cloudy",1,3180,7.5,"Studying",2.25,"Library",1.75,3,0.0],["2026-10-25","Annie",0,2,"Cloudy",-1,2440,3.5,"Hanging out with friends",3.0,"Coffee shop",0.0,2,0.0],["2026-10-26","Amira",0,0,"Cloudy",-2,6280,6.5,"Working (barista)",6.0,"Cafe",0.0,3,0.0],["2026-10-26","Amira",0,1,"Cloudy",3,520,3.5,"Studying",3.75,"Library",0.0,3,0.0],["2026-10-26","Amira",0,2,"Cloudy",0,870,3.0,"Relaxing",2.75,"Home",0.0,2,0.0],["2026-10-26","Naaila",1,0,"Cloudy",-2,2360,3.0,"Sleeping / getting ready",1.75,"Home",0.0,3,1.75],["2026-10-26","Naaila",1,1,"Cloudy",3,1210,3.5,"Studying",4.0,"Library",0.0,5,0.0],["2026-10-26","Naaila",1,2,"Cloudy",0,4680,3.5,"Working (gym staff)",4.0,"Gym",0.0,3,0.0],["2026-10-26","Ubaid",0,0,"Cloudy",-2,1140,2.0,"Sleeping / getting ready",2.5,"Home",0.0,4,0.0],["2026-10-26","Ubaid",0,1,"Cloudy",3,2660,4.5,"Hanging out with friends",3.25,"Friend's place",0.0,2,0.0],["2026-10-26","Ubaid",0,2,"Cloudy",0,2020,2.5,"Studying",2.25,"Home",0.0,4,0.0],["2026-10-26","Abdul",0,0,"Cloudy",-2,680,3.0,"Sleeping / getting ready",2.0,"Home",0.0,4,0.0],["2026-10-26","Abdul",0,1,"Cloudy",3,2320,7.0,"Relaxing",2.25,"Home",1.5,3,0.0],["2026-10-26","Abdul",0,2,"Cloudy",0,990,4.5,"Studying",2.5,"Library",0.0,3,0.0],["2026-10-26","Annie",1,0,"Cloudy",-2,5980,5.5,"Studying",1.75,"Library",1.0,3,0.75],["2026-10-26","Annie",1,1,"Cloudy",3,2780,3.5,"Hanging out with friends",1.75,"Coffee shop",0.0,2,1.25],["2026-10-26","Annie",1,2,"Cloudy",0,2650,4.0,"Studying",2.0,"Library",0.0,2,0.0],["2026-10-27","Amira",1,0,"Cloudy",0,4240,4.5,"Relaxing",2.0,"Home",0.75,3,1.25],["2026-10-27","Amira",1,1,"Cloudy",2,1090,2.5,"Studying",4.0,"Home",0.0,3,1.25],["2026-10-27","Amira",1,2,"Cloudy",1,1880,3.5,"Hanging out with friends",3.25,"Friend's place",0.0,1,0.0],["2026-10-27","Naaila",1,0,"Cloudy",0,2250,4.0,"Sleeping / getting ready",2.25,"Home",1.25,3,0.0],["2026-10-27","Naaila",1,1,"Cloudy",2,2590,4.5,"Attending class",2.75,"Campus",0.0,2,2.75],["2026-10-27","Naaila",1,2,"Cloudy",1,1800,3.0,"Relaxing",2.75,"Home",0.0,3,0.0],["2026-10-27","Ubaid",1,0,"Cloudy",0,3090,5.0,"Attending class",1.25,"Campus",1.25,3,1.25],["2026-10-27","Ubaid",1,1,"Cloudy",2,3020,5.0,"Fixing cars",3.0,"Garage",0.0,4,0.0],["2026-10-27","Ubaid",1,2,"Cloudy",1,2400,4.0,"Relaxing",3.5,"Home",0.0,3,0.0],["2026-10-27","Abdul",1,0,"Cloudy",0,1760,2.5,"Attending class",2.75,"Campus",0.0,2,2.75],["2026-10-27","Abdul",1,1,"Cloudy",2,1700,4.5,"Studying",2.5,"Library",0.0,3,2.5],["2026-10-27","Abdul",1,2,"Cloudy",1,1640,4.5,"Studying",2.5,"Library",0.0,3,0.0],["2026-10-27","Annie",1,0,"Cloudy",0,5810,5.0,"Attending class",1.25,"Campus",1.25,4,1.25],["2026-10-27","Annie",1,1,"Cloudy",2,2560,7.0,"Studying",2.5,"Home",1.5,4,1.25],["2026-10-27","Annie",1,2,"Cloudy",1,3550,4.5,"Hanging out with friends",4.25,"Coffee shop",0.0,3,0.0],["2026-10-28","Amira",0,0,"Snow",-3,840,1.5,"Sleeping / getting ready",3.5,"Home",0.0,2,0.0],["2026-10-28","Amira",0,1,"Cloudy",-1,5350,7.0,"Working (barista)",5.0,"Cafe",0.0,3,0.0],["2026-10-28","Amira",0,2,"Cloudy",-2,900,4.0,"Studying",5.0,"Home",0.0,3,0.0],["2026-10-28","Naaila",1,0,"Snow",-3,1590,2.5,"Relaxing",2.0,"Home",0.0,5,1.75],["2026-10-28","Naaila",1,1,"Cloudy",-1,580,3.5,"Studying",3.75,"Library",0.0,2,0.0],["2026-10-28","Naaila",1,2,"Cloudy",-2,6060,5.5,"Working (gym staff)",4.0,"Gym",0.0,2,0.0],["2026-10-28","Ubaid",0,0,"Snow",-3,2430,5.0,"Sleeping / getting ready",2.5,"Home",1.5,3,0.0],["2026-10-28","Ubaid",0,1,"Cloudy",-1,2430,4.5,"Eating / errands",2.0,"Auto parts store",0.0,1,0.0],["2026-10-28","Ubaid",0,2,"Cloudy",-2,1670,4.5,"Fixing cars",4.0,"Garage",0.0,3,0.0],["2026-10-28","Abdul",0,0,"Snow",-3,1590,5.5,"Sleeping / getting ready",2.75,"Home",1.5,3,0.0],["2026-10-28","Abdul",0,1,"Cloudy",-1,500,3.0,"Studying",5.0,"Library",0.0,3,0.0],["2026-10-28","Abdul",0,2,"Cloudy",-2,2860,4.0,"Relaxing",2.0,"Home",0.0,2,0.0],["2026-10-28","Annie",1,0,"Snow",-3,5730,4.0,"Sleeping / getting ready",1.25,"Home",1.0,4,0.75],["2026-10-28","Annie",1,1,"Cloudy",-1,2930,3.5,"Hanging out with friends",3.0,"Downtown",0.0,3,1.25],["2026-10-28","Annie",1,2,"Cloudy",-2,1930,3.5,"Hanging out with friends",3.0,"Downtown",0.0,3,0.0],["2026-10-29","Amira",1,0,"Cloudy",-3,1700,3.0,"Relaxing",2.0,"Home",0.0,3,1.25],["2026-10-29","Amira",1,1,"Cloudy",-3,2760,6.5,"Studying",2.0,"Home",1.75,4,1.25],["2026-10-29","Amira",1,2,"Cloudy",-3,1150,2.5,"Relaxing",3.25,"Home",0.0,3,0.0],["2026-10-29","Naaila",1,0,"Cloudy",-3,6150,6.5,"Sleeping / getting ready",2.5,"Home",2.5,4,0.0],["2026-10-29","Naaila",1,1,"Cloudy",-3,1670,4.5,"Attending class",2.75,"Campus",0.0,2,2.75],["2026-10-29","Naaila",1,2,"Cloudy",-3,990,4.0,"Studying",3.75,"Home",0.0,3,0.0],["2026-10-29","Ubaid",1,0,"Cloudy",-3,1470,2.5,"Relaxing",2.0,"Home",0.0,3,1.25],["2026-10-29","Ubaid",1,1,"Cloudy",-3,3080,6.0,"Fixing cars",2.5,"Garage",1.25,2,0.0],["2026-10-29","Ubaid",1,2,"Cloudy",-3,3010,3.0,"Fixing cars",3.25,"Garage",0.0,2,0.0],["2026-10-29","Abdul",1,0,"Cloudy",-3,1340,3.0,"Attending class",2.75,"Campus",0.0,3,2.75],["2026-10-29","Abdul",1,1,"Cloudy",-3,2200,6.0,"Attending class",2.5,"Campus",1.5,3,2.5],["2026-10-29","Abdul",1,2,"Cloudy",-3,1680,4.0,"Hanging out with friends",3.0,"Mall",0.0,3,0.0],["2026-10-29","Annie",1,0,"Cloudy",-3,1870,3.0,"Sleeping / getting ready",1.5,"Home",0.0,3,1.25],["2026-10-29","Annie",1,1,"Cloudy",-3,1600,3.0,"Studying",4.0,"Home",0.0,3,1.25],["2026-10-29","Annie",1,2,"Cloudy",-3,4050,4.5,"Hanging out with friends",4.25,"Coffee shop",0.0,3,0.0],["2026-10-30","Amira",1,0,"Cloudy",-1,2200,6.0,"Attending class",2.75,"Campus",1.5,3,2.75],["2026-10-30","Amira",1,1,"Cloudy",0,820,4.5,"Studying",5.0,"Home",0.0,3,0.0],["2026-10-30","Amira",1,2,"Cloudy",-1,970,4.0,"Studying",2.0,"Library",0.0,4,0.0],["2026-10-30","Naaila",1,0,"Cloudy",-1,3270,6.5,"Exercising (gym)",2.0,"Gym",2.0,4,1.75],["2026-10-30","Naaila",1,1,"Cloudy",0,2250,3.0,"Studying",3.0,"Library",0.0,3,0.0],["2026-10-30","Naaila",1,2,"Cloudy",-1,4210,5.0,"Working (gym staff)",4.0,"Gym",0.0,2,0.0],["2026-10-30","Ubaid",1,0,"Cloudy",-1,1900,3.5,"Attending class",2.75,"Campus",0.0,4,2.75],["2026-10-30","Ubaid",1,1,"Cloudy",0,3090,6.0,"Studying",1.75,"Home",1.25,5,0.0],["2026-10-30","Ubaid",1,2,"Cloudy",-1,2770,4.5,"Fixing cars",1.0,"Garage",0.0,2,0.0],["2026-10-30","Abdul",1,0,"Cloudy",-1,1760,5.5,"Exercising (gym)",1.75,"Gym",1.75,5,1.75],["2026-10-30","Abdul",1,1,"Cloudy",0,4540,5.5,"Relaxing",1.75,"Home",1.0,4,1.75],["2026-10-30","Abdul",1,2,"Cloudy",-1,650,4.5,"Studying",4.5,"Library",0.0,3,0.0],["2026-10-30","Annie",1,0,"Cloudy",-1,1990,2.5,"Relaxing",1.75,"Home",0.0,3,0.75],["2026-10-30","Annie",1,1,"Cloudy",0,3080,3.0,"Hanging out with friends",3.0,"Downtown",0.0,3,0.0],["2026-10-30","Annie",1,2,"Cloudy",-1,2140,3.5,"Studying",4.25,"Home",0.0,3,0.0],["2026-10-31","Amira",0,0,"Sunny",1,6300,4.0,"Working (barista)",6.0,"Cafe",0.0,4,0.0],["2026-10-31","Amira",0,1,"Sunny",6,1830,7.0,"Relaxing",2.25,"Home",2.0,4,0.0],["2026-10-31","Amira",0,2,"Sunny",2,1710,4.5,"Hanging out with friends",2.5,"Friend's place",0.0,3,0.0],["2026-10-31","Naaila",0,0,"Sunny",1,2430,4.0,"Sleeping / getting ready",3.25,"Home",1.75,4,0.0],["2026-10-31","Naaila",0,1,"Sunny",6,4030,4.0,"Hanging out with friends",2.25,"Downtown",0.0,3,0.0],["2026-10-31","Naaila",0,2,"Sunny",2,1660,2.5,"Relaxing",3.0,"Home",0.0,2,0.0],["2026-10-31","Ubaid",0,0,"Sunny",1,1800,3.0,"Sleeping / getting ready",2.5,"Home",0.0,4,0.0],["2026-10-31","Ubaid",0,1,"Sunny",6,2560,4.0,"Fixing cars",1.5,"Garage",0.0,3,0.0],["2026-10-31","Ubaid",0,2,"Sunny",2,3150,3.0,"Fixing cars",2.0,"Garage",0.0,4,0.0],["2026-10-31","Abdul",0,0,"Sunny",1,490,2.0,"Sleeping / getting ready",3.25,"Home",0.0,3,0.0],["2026-10-31","Abdul",0,1,"Sunny",6,770,3.0,"Studying",3.25,"Library",0.0,3,0.0],["2026-10-31","Abdul",0,2,"Sunny",2,2340,3.0,"Hanging out with friends",4.25,"Friend's place",0.0,3,0.0],["2026-10-31","Annie",0,0,"Sunny",1,2450,4.0,"Sleeping / getting ready",3.5,"Home",1.75,4,0.0],["2026-10-31","Annie",0,1,"Sunny",6,5590,6.0,"Studying",3.25,"Home",1.0,4,0.0],["2026-10-31","Annie",0,2,"Sunny",2,1580,4.0,"Studying",3.25,"Library",0.0,2,0.0],["2026-11-01","Amira",0,0,"Sunny",0,1790,5.0,"Sleeping / getting ready",3.0,"Home",1.5,3,0.0],["2026-11-01","Amira",0,1,"Sunny",7,4090,6.5,"Working (barista)",3.0,"Cafe",0.0,4,0.0],["2026-11-01","Amira",0,2,"Sunny",1,350,4.0,"Studying",6.0,"Home",0.0,3,0.0],["2026-11-01","Naaila",0,0,"Sunny",0,2780,5.5,"Relaxing",2.25,"Home",1.75,5,0.0],["2026-11-01","Naaila",0,1,"Sunny",7,3870,4.0,"Working (gym staff)",3.0,"Gym",0.0,5,0.0],["2026-11-01","Naaila",0,2,"Sunny",1,1240,4.0,"Studying",3.5,"Home",0.0,4,0.0],["2026-11-01","Ubaid",0,0,"Sunny",0,1690,2.0,"Sleeping / getting ready",3.0,"Home",0.0,4,0.0],["2026-11-01","Ubaid",0,1,"Sunny",7,1580,3.0,"Fixing cars",3.0,"Garage",0.0,4,0.0],["2026-11-01","Ubaid",0,2,"Sunny",1,1610,3.5,"Relaxing",3.0,"Home",0.0,3,0.0],["2026-11-01","Abdul",0,0,"Sunny",0,1050,2.0,"Sleeping / getting ready",2.75,"Home",0.0,3,0.0],["2026-11-01","Abdul",0,1,"Sunny",7,580,4.5,"Studying",5.25,"Library",0.0,5,0.0],["2026-11-01","Abdul",0,2,"Sunny",1,1160,4.5,"Studying",4.0,"Library",0.0,4,0.0],["2026-11-01","Annie",0,0,"Sunny",0,2540,5.0,"Sleeping / getting ready",3.25,"Home",1.75,5,0.0],["2026-11-01","Annie",0,1,"Sunny",7,2050,3.0,"Studying",3.25,"Home",0.0,4,0.0],["2026-11-01","Annie",0,2,"Sunny",1,2980,4.0,"Hanging out with friends",4.5,"Downtown",0.0,4,0.0]];
+const root = document.createElement("div");
+root.className = "bia";
+root.innerHTML = `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>.bia{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#121513);--panel:light-dark(#f6f7f5,#1b1f1c);--ink:light-dark(#18201b,#e8ece9);--muted:light-dark(#5d6660,#a3ada6);
+  --line:light-dark(#dfe3df,#2f3631);--head:light-dark(#00463c,#0b2e28);--headink:#ffffff;--lime:#e6f5c8;--accent:light-dark(#d9480f,#ff7a45);
+  --s0:light-dark(#eef5fd,#1a2430);--s1:light-dark(#b6d5f8,#1b64be);--s2:light-dark(#338ced,#519ced);--s3:light-dark(#0e3d7e,#cce3fd);
+  --p1:light-dark(#00b894,#00a888);--p2:light-dark(#f47230,#e76624);--p3:light-dark(#8e5cd9,#a77ee6);--p4:light-dark(#f2a600,#d28e05);--p5:light-dark(#ee7fac,#e24d8b);
+  /* energy 1–5: dark orange, light orange (drained) ↔ grey ↔ light blue, dark blue (great) */
+  --e1:light-dark(#c2410c,#c2541a);--e2:light-dark(#fdba74,#f0a868);--e3:light-dark(#dfe1df,#5c625e);--e4:light-dark(#8ebaf0,#8fb8ee);--e5:light-dark(#1d4f91,#2a63c7)}
+.bia *{box-sizing:border-box;min-width:0}
+.bia{background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;padding:10px;position:relative;min-height:100vh}
+.bia h1,.bia h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.1;margin:0}
+.bia .dash{height:max(820px,calc(100vh - 20px));display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.bia .top{background:var(--head);color:var(--headink);display:flex;align-items:center;gap:24px;padding:10px 16px}
+.bia .top h1{font-size:23px}
+.bia .top p{margin:3px 0 0;font-size:12.5px;line-height:1.4;color:var(--lime);max-width:92ch}
+.bia .tiles{display:flex;gap:22px;margin-left:auto}
+.bia .tile b{display:block;font:700 22px/1.1 "Inter Tight",sans-serif;white-space:nowrap}
+.bia .tile span{font-size:11px;color:var(--lime);white-space:nowrap}
+.bia .bar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line)}
+.bia .chip,.bia .seg button,.bia .pill,.bia .reset{font:500 13px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:0 12px;min-height:32px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.bia .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bia .chip.some[aria-pressed=false]{opacity:.6}
+.bia .wsel{font:500 13px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:0 30px 0 12px;min-height:32px;cursor:pointer;
+  appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+  background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+.bia .wdd{position:relative}
+.bia .wpanel{position:absolute;top:calc(100% + 4px);left:0;z-index:40;background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:6px;min-width:170px}
+.bia .wpanel label{display:flex;gap:8px;align-items:center;padding:5px 8px;border-radius:6px;cursor:pointer;font-size:13px}
+.bia .wpanel label:hover{background:var(--panel)}.bia .wpanel .wall{border-bottom:1px solid var(--line);border-radius:6px 6px 0 0;margin-bottom:2px}
+.bia .wpanel input{accent-color:var(--ink)}
+.bia .wsel.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.bia .wsel:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.bia .chip i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.bia .seg{display:inline-flex}.bia .seg button{border-radius:0;margin-left:-1px}
+.bia .seg button:first-child{border-radius:999px 0 0 999px}.bia .seg button:last-child{border-radius:0 999px 999px 0}
+.bia .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.bia .pill{background:var(--panel);border-style:dashed}.bia .reset{margin-left:auto}
+.bia button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.bia .lbl,.bia .hint{font-size:12px;color:var(--muted)}
+.bia .grid{flex:1;min-height:0;display:grid;gap:10px;padding:10px 12px 12px;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:minmax(0,1fr) minmax(0,1.25fr);background:var(--panel)}
+.bia .card{grid-column:span 3;display:flex;flex-direction:column;min-height:0;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px 8px}
+.bia .card.wide{grid-column:span 6}
+.bia .q{font-size:11px;font-weight:600;color:var(--accent);margin:0;text-transform:uppercase;letter-spacing:.03em}
+.bia .card h3{font-size:15px;margin:1px 0 2px}
+.bia .how{font-size:11.5px;color:var(--muted);margin:0 0 4px;line-height:1.35}
+.bia .lg{display:inline-flex;align-items:center;gap:3px;margin-right:8px;white-space:nowrap}
+.bia .legrow{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin:0 0 2px;font-size:11px;color:var(--ink)} /* legends use the main text colour so they stand apart from grey subtitles */
+.bia .legrow .lg{font-size:11px;margin:0}
+.bia .sleg{display:flex;align-items:center;gap:5px}
+.bia .sl-bar{position:relative;display:inline-block;width:150px;height:24px}
+.bia .sl-grad{display:inline-block;width:130px;height:9px;border-radius:2px;border:1px solid var(--line);
+  background:linear-gradient(90deg,var(--s0) 0%,var(--s1) 31.25%,var(--s2) 62.5%,var(--s3) 100%)} /* same stops as the steps scale: 0, 2.5k, 5k, 8k */
+.bia .sl-bar b{position:absolute;top:13px;transform:translateX(-50%);font-weight:400;font-size:11px;white-space:nowrap}
+.bia .sl-bar b:first-of-type{transform:none}.bia .sl-bar b:last-of-type{transform:translateX(-100%)}
+.bia .wi{width:14px;height:14px;vertical-align:-3px;color:var(--ink);overflow:visible}
+.bia .lg i{display:inline-block;width:12px;height:9px;border-radius:2px;border:1px solid var(--line)}
+.bia .fig{position:relative;flex:1;min-height:0}
+.bia .fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.bia .find{font-size:12px;line-height:1.35;border-left:3px solid var(--accent);padding:1px 0 1px 8px;margin:6px 0 0;min-height:4.1em}
+.bia .combo{display:none;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--ink);margin:2px 0 6px}
+.bia .card.on .combo{display:flex}
+.bia .combo select,.bia .combo button{font:500 13px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;min-height:30px;padding:0 8px;cursor:pointer}
+.bia .combo select:focus-visible,.bia .combo button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.bia #f-q1{min-height:2.7em} /* Q1's finding is one line: room for two, the rest goes to its chart */
+.bia .tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12.5px;line-height:1.4;padding:7px 9px;border-radius:6px;max-width:260px;opacity:0;transition:opacity .12s;z-index:60} /* above the popup (30) and grey layer (29) */
+.bia svg text{fill:var(--muted);font:11px Inter,sans-serif}
+.bia svg text.halo{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.bia svg .ink{fill:var(--ink)}.bia svg .strong{fill:var(--ink);font-weight:600}
+.bia .after{padding:10px 4px;font-size:13px;color:var(--muted)}
+.bia details summary{cursor:pointer;font-weight:600;color:var(--ink);min-height:32px;display:flex;align-items:center}
+.bia table{border-collapse:collapse;width:100%;font-size:12px}
+.bia th,.bia td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}.bia td.n{text-align:right}
+.bia .scroll{overflow:auto;max-height:380px}
+.bia .group{grid-column:span 6;display:flex;flex-direction:column;min-height:0;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px 8px}
+.bia .ghd{padding:0 2px 4px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.bia .ghd h2{font-family:"Inter Tight",Inter,sans-serif;font-size:17px;line-height:1.15;margin:1px 0 0}
+.bia .pair{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.bia .pair.one{grid-template-columns:minmax(0,1fr)}
+.bia .seg.sm button{padding:0 9px}
+.bia .pair>.card{grid-column:auto;border-color:transparent;background:var(--bg);padding:4px 8px 6px}
+.bia .pair>.card.on{background:var(--bg);border-color:var(--line)}
+/* wide-screen layout: top row = overview 5 · Q1 4 · Q2 3; bottom row = Q3 8 · Q4 4 */
+@media(min-width:1101px){.bia .grid>.s5{grid-column:span 5}.bia .grid>.s4{grid-column:span 4}.bia .grid>.s8{grid-column:span 8}}
+@media(max-width:1100px){.bia .group{grid-column:1/-1}.bia .dash{height:auto}.bia .grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none}
+ .bia .card,.bia .card.wide{grid-column:span 1}.bia .card.wide{grid-column:1/-1}.bia .fig{flex:none;height:300px}.bia .top{flex-wrap:wrap}.bia .tiles{margin-left:0;flex-wrap:wrap}}
+@media(max-width:700px){.bia .pair{grid-template-columns:minmax(0,1fr)}.bia .grid{grid-template-columns:minmax(0,1fr)}.bia .reset{margin-left:0}}
+.bia .card{position:relative}
+.bia .mx{position:absolute;top:6px;right:6px;width:30px;height:30px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--muted);cursor:pointer;display:grid;place-items:center;padding:0;z-index:2}
+.bia .mx:hover{color:var(--ink);border-color:var(--muted)}
+.bia .mx svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bia .mx .c{display:none}.bia .card.on .mx .o{display:none}.bia .card.on .mx .c{display:block}
+.bia .card h3,.bia .card .q,.bia .pair>.card .how{padding-right:34px}
+.bia .scrim{position:fixed;inset:0;z-index:29;background:rgba(12,16,14,.45);backdrop-filter:grayscale(1) blur(1.5px);-webkit-backdrop-filter:grayscale(1) blur(1.5px);opacity:0;pointer-events:none;transition:opacity .15s}
+.bia .scrim.show{opacity:1;pointer-events:auto}
+.bia .top,.bia .bar{position:relative;z-index:31;background:var(--bg)}.bia .top{background:var(--head)}
+.bia .card.on{position:fixed;z-index:30;left:50%;top:calc(50% + 55px);max-height:calc(100vh - 130px);transform:translate(-50%,-50%);width:75vw;height:75vh;min-width:min(640px,96vw);min-height:min(420px,80vh);box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.bia .card.on h3{font-size:20px}.bia .card.on .how,.bia .card.on .find{font-size:14px}
+.bia .card.on .fig{flex:1;height:auto}
+.bia .ph{border:1px dashed var(--line);border-radius:8px}
+@media(max-width:1100px){.bia .card.on{width:94vw;height:75vh;top:50%}}
+@media(prefers-reduced-motion:reduce){.bia *{transition:none!important}}</style>
+<div class="dash">
+<header class="top">
+  <div><h1>We move when we have to, and feel best when we choose to</h1><p>5 students · 3 weeks · 315 blocks. Classes and work drive our steps, studying barely moves us and weather hardly matters, and feeling energized goes hand in hand with working out.</p></div>
+  <div class="tiles" id="tiles"></div>
+</header>
+<nav class="bar" aria-label="Filters">
+  <span class="lbl">Show</span><span id="chips" style="display:contents"></span>
+  <span class="seg" id="daytype" role="group" aria-label="Day type"></span>
+  <div class="wdd" id="wdd"><button type="button" class="wsel" id="wday" aria-haspopup="true" aria-expanded="false">All weekdays</button>
+    <div class="wpanel" id="wpanel" hidden role="group" aria-label="Weekdays"><label class="wall"><input type="checkbox" value="all">All weekdays</label><label><input type="checkbox" value="Mon">Mon</label><label><input type="checkbox" value="Tue">Tue</label><label><input type="checkbox" value="Wed">Wed</label><label><input type="checkbox" value="Thu">Thu</label><label><input type="checkbox" value="Fri">Fri</label><label><input type="checkbox" value="Sat">Sat</label><label><input type="checkbox" value="Sun">Sun</label></div></div>
+  <span id="pills" style="display:contents"></span>
+  <button class="reset" id="reset" type="button">Reset all</button>
+</nav>
+<main class="grid">
+  <article class="card wide s5"><p class="q">Overview · our three weeks</p><h3>Every block we logged, side by side</h3>
+    <p class="how">Rows = people · columns = morning / afternoon / evening · <b>drag</b> to filter by date.</p>
+    <div class="legrow"><span class="lg" id="wlegend"></span><div class="sleg">Steps in a block:&nbsp;0 <i class="sl-grad" title="0 → 2.5k → 5k → 8k+ steps"></i> 8k+</div></div>
+    <div class="fig" id="timeline"><svg></svg></div></article>
+  <article class="card wide s4"><p class="q">Q1 · When do we move?</p><h3>Each of us peaks at a different time of day</h3>
+    <p class="how">M / A / E = morning, afternoon, evening · dot = one block · line = median · outlined = peak time. <b>Click</b> a strip to filter to that person and time.</p>
+    <div class="fig" id="swarm"><svg></svg></div><p class="find" id="f-q1"></p></article>
+
+  <article class="card"><p class="q">Q2 · Do classes keep us moving?</p><h3>Class days keep most of us moving</h3>
+    <p class="how">Average steps per day on class days ● vs free days ○. Ignores the Day type filter, because it is the comparison.</p>
+    <div class="fig" id="dumbbell"><svg></svg></div><p class="find" id="f-q2"></p></article>
+  <section class="group s8"><div class="ghd"><p class="q">Q3 · What moves us?</p><h2>What we do moves us far more than the weather does</h2></div><div class="pair">
+  <article class="card"><h3>How often vs how active</h3>
+    <p class="how" id="acts-how"></p>
+    <div class="fig" id="acts"><svg></svg></div><p class="find" id="f-q3"></p></article>
+  <article class="card"><h3>Steps per block, by weather</h3>
+    <p class="how">Box = middle 50%, line = median. Dashed box = small sample (fewer than 20 blocks). <b>Click</b> a box to filter.</p>
+    <div class="fig" id="weather"><svg></svg></div><p class="find" id="f-wx"></p></article>
+  </div></section>
+  <article class="card s4"><p class="q">Q4 · What goes with energy?</p><h3 id="energy-title">Workouts, not walking or water, go with feeling energized</h3>
+    <p class="how" id="energy-how"></p>
+    <div class="combo" id="combo">Split by two habits: <select id="cA" aria-label="First habit"></select> × <select id="cB" aria-label="Second habit"></select> <button type="button" id="cX">Clear</button></div>
+    <div class="fig" id="energy"><svg></svg></div><p class="find" id="f-q4"></p></article>
+</main>
+</div>
+<div class="tip" id="tip" role="status"></div>`;
+document.body.append(root);
+const $id = id => root.querySelector("#" + id);
+// maximize button on every card
+root.querySelectorAll(".card").forEach(card => {
+  const name = card.querySelector("h3").textContent;
+  card.insertAdjacentHTML("afterbegin", `<button class="mx" type="button" aria-label="Maximize: ${name}" title="Maximize"><svg class="o" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg><svg class="c" viewBox="0 0 24 24"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg></button>`);
+});
+
+{
+
+const BL = ["Morning", "Afternoon", "Evening"], BLs = ["6am–12pm", "12pm–6pm", "6pm–12am"];
+const DAYS = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const PEOPLE = ["Annie","Naaila","Amira","Ubaid","Abdul"];
+// activity names: two renames used everywhere; Q3's activity chart also groups work and hobbies (grp)
+const ACT_NAME = {"Sleeping / getting ready": "Morning routine", "Eating / errands": "Errands"};
+const ACT_GROUP = {"Working (barista)": "Work", "Working (gym staff)": "Work", "Hanging out with friends": "Hobbies", "Fixing cars": "Hobbies"};
+const rows = RAW.map((r, i) => { const dt = new Date(r[0] + "T12:00");
+  return {i, date: r[0], dt, wd: DAYS[(dt.getDay() + 6) % 7], p: r[1], cls: r[2] === 1, b: r[3], w: r[4], t: r[5], s: r[6],
+          water: r[7], act: ACT_NAME[r[8]] || r[8], grp: ACT_GROUP[r[8]] || ACT_NAME[r[8]] || r[8], hrs: r[9], loc: r[10], ex: r[11], e: r[12], ch: r[13]}; });
+const dates = [...new Set(rows.map(r => r.date))].sort();
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = d3.format(",.0f"), fmt1 = d3.format(",.1f");
+// resolve a CSS colour variable (including light-dark()) to an rgb() string d3 can interpolate
+const probe = document.createElement("i"); probe.style.display = "none"; root.append(probe);
+const css = v => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
+const pc = p => css("--p" + (PEOPLE.indexOf(p) + 1));
+const fdate = d => d3.timeFormat("%a %b %-d")(new Date(d + "T12:00"));
+
+// diverging palette for the 1–5 rating (CSS --e1…--e5): orange = drained, grey = neutral, blue = energized
+const ECOL = () => [1, 2, 3, 4, 5].map(i => css("--e" + i));
+const STEP_MED = d3.median(rows, q => q.s), WATER_MED = d3.median(rows, q => q.water);
+const HABITS = [
+  ["Worked out", q => q.ex > 0, "No workout"],
+  [`${d3.format(".2~s")(STEP_MED)}+ steps`, q => q.s >= STEP_MED, `Under ${d3.format(".2~s")(STEP_MED)} steps`],
+  [`${WATER_MED}+ cups of water`, q => q.water >= WATER_MED, `Under ${WATER_MED} cups`],
+  ["Had class", q => q.ch > 0, "No class"]];
+// ---- weather icons (monochrome, drawn in a 12×12 box centred on 0,0; colour comes from currentColor) ----
+const WICON = {
+  Sunny: `<circle r="2.7" fill="currentColor"/><g stroke="currentColor" stroke-width="1.2" stroke-linecap="round">${d3.range(8).map(k => { const a = k * Math.PI / 4; return `<line x1="${(4.2 * Math.cos(a)).toFixed(2)}" y1="${(4.2 * Math.sin(a)).toFixed(2)}" x2="${(5.8 * Math.cos(a)).toFixed(2)}" y2="${(5.8 * Math.sin(a)).toFixed(2)}"/>`; }).join("")}</g>`,
+  Cloudy: `<path d="M-4.6,3 H3.6 A2.5,2.5 0 0 0 3.6,-2 A3.3,3.3 0 0 0 -2.6,-2.4 A2.7,2.7 0 0 0 -4.6,3 Z" fill="currentColor"/>`,
+  Windy: `<path d="M-5.5,-2.2 H1.8 A1.8,1.8 0 1 0 0,-4 M-5.5,0.8 H3.6 A1.8,1.8 0 1 1 1.8,2.6 M-5.5,3.8 H-0.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>`,
+  Rain: `<path d="M-4.6,0.8 H3.6 A2.3,2.3 0 0 0 3.6,-3.8 A3,3 0 0 0 -2.6,-4.2 A2.4,2.4 0 0 0 -4.6,0.8 Z" fill="currentColor"/><g stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><line x1="-3" y1="2.6" x2="-3.8" y2="5"/><line x1="0" y1="2.6" x2="-0.8" y2="5"/><line x1="3" y1="2.6" x2="2.2" y2="5"/></g>`,
+  Snow: `<g stroke="currentColor" stroke-width="1.2" stroke-linecap="round">${[0, 60, 120].map(a => { const r = a * Math.PI / 180; return `<line x1="${(5.5 * Math.cos(r)).toFixed(2)}" y1="${(5.5 * Math.sin(r)).toFixed(2)}" x2="${(-5.5 * Math.cos(r)).toFixed(2)}" y2="${(-5.5 * Math.sin(r)).toFixed(2)}"/>`; }).join("")}</g><circle r="1.3" fill="currentColor"/>`};
+const wIcon = (parent, w, x, y, size = 12) => parent.append("g").attr("transform", `translate(${x},${y}) scale(${size / 12})`).style("color", "var(--ink)").html(WICON[w]);
+$id("wlegend").innerHTML = "Weather: " + Object.keys(WICON).map(w => `<svg class="wi" viewBox="-6 -6 12 12" aria-hidden="true">${WICON[w]}</svg>&nbsp;${w}`).join(" &nbsp;");
+
+// ---- shared state: every chart reads all filters except its own selection ----
+const S = {people: new Set(PEOPLE), day: "All", range: null, wd: null, pb: null, weather: null, act: null, hab: null};
+const pass = (r, skip = "") =>
+  S.people.has(r.p) &&
+  (skip === "day" || S.day === "All" || (S.day === "Class" ? r.cls : !r.cls)) &&
+  (skip === "range" || !S.range || (r.date >= S.range[0] && r.date <= S.range[1])) &&
+  (skip === "wd" || !S.wd || S.wd.has(r.wd)) &&
+  (skip === "pb" || !S.pb || (r.p === S.pb[0] && r.b === S.pb[1])) &&
+  (skip === "weather" || !S.weather || r.w === S.weather) &&
+  (skip === "act" || !S.act || r.grp === S.act) &&
+  (skip === "hab" || !S.hab || S.hab.every(([h, y]) => HABITS[h][1](r) === y));
+const sel = skip => rows.filter(r => pass(r, skip));
+
+// ---- tooltip ----
+const tip = $id("tip");
+const show = (ev, html) => { tip.innerHTML = html; tip.style.opacity = 1;
+  const x = Math.min(ev.clientX + 14, innerWidth - tip.offsetWidth - 8), y = ev.clientY + 14 + tip.offsetHeight > innerHeight ? ev.clientY - tip.offsetHeight - 10 : ev.clientY + 14;
+  tip.style.left = x + "px"; tip.style.top = y + "px"; };
+const hide = () => tip.style.opacity = 0;
+const recTip = r => `<b>${esc(r.p)} · ${esc(fdate(r.date))}, ${BL[r.b].toLowerCase()}</b><br>${esc(r.act)} at ${esc(r.loc)}<br>${fmt(r.s)} steps · energy ${r.e}/5<br>${esc(r.w)}, ${r.t}°C · exercise ${r.ex} h · class ${r.ch} h · water ${r.water} cups`;
+
+// ---- controls ----
+function controls() {
+  const all = S.people.size === PEOPLE.length;
+  $id("chips").innerHTML = `<button class="chip" type="button" data-p="__all" aria-pressed="${all}">All</button>` + PEOPLE.map(p =>
+    `<button class="chip${all ? "" : " some"}" type="button" data-p="${p}" aria-pressed="${!all && S.people.has(p)}"><i style="background:${pc(p)}"></i>${p}</button>`).join("");
+  $id("daytype").innerHTML = ["All", "Class", "Free"].map(d =>
+    `<button type="button" data-d="${d}" aria-pressed="${S.day === d}">${d === "All" ? "All days" : d + " days"}</button>`).join("");
+  // weekday dropdown: button label summarises the choice; checkboxes mirror the state (null = all weekdays)
+  const wl = !S.wd ? "All weekdays" : S.wd.size <= 3 ? DAYS.filter(d => S.wd.has(d)).join(", ") : `${S.wd.size} weekdays`;
+  $id("wday").textContent = wl; $id("wday").classList.toggle("on", !!S.wd);
+  root.querySelectorAll("#wpanel input").forEach(c => c.checked = c.value === "all" ? !S.wd : !!S.wd && S.wd.has(c.value));
+  const pills = [];
+  if (S.range) pills.push(["range", `${fdate(S.range[0])} – ${fdate(S.range[1])}`]);
+  if (S.pb) pills.push(["pb", `${S.pb[0]} · ${BL[S.pb[1]].toLowerCase()}s`]);
+  if (S.weather) pills.push(["weather", S.weather]);
+  if (S.act) pills.push(["act", S.act]);
+  if (S.hab) pills.push(["hab", S.hab.map(([h, y]) => HABITS[h][y ? 0 : 2]).join(" + ")]);
+  $id("pills").innerHTML = pills.map(([k, t]) =>
+    `<button class="pill" type="button" data-k="${k}" aria-label="Remove filter ${esc(t)}">${esc(t)} ✕</button>`).join("");
+}
+// weekday multi-select dropdown
+const wpanel = $id("wpanel"), setOpen = o => { wpanel.hidden = !o; $id("wday").setAttribute("aria-expanded", o); };
+$id("wday").addEventListener("click", () => setOpen(wpanel.hidden));
+wpanel.addEventListener("change", e => {
+  if (e.target.value === "all") S.wd = null;
+  else { const on = [...wpanel.querySelectorAll("input:checked")].map(c => c.value).filter(v => v !== "all");
+    S.wd = on.length && on.length < DAYS.length ? new Set(on) : null; }
+  update(); });
+document.addEventListener("click", e => { if (!wpanel.hidden && !$id("wdd").contains(e.target)) setOpen(false); });
+root.addEventListener("keydown", e => { if (e.key === "Escape" && !wpanel.hidden) { setOpen(false); $id("wday").focus(); e.stopPropagation(); } }, true);
+root.querySelector(".bar").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || b.closest("#wdd")) return;
+  // people: "All" by default; clicking a name shows only that person, further names add to the selection,
+  // clicking a selected name removes it, and removing the last one (or picking everyone) goes back to All
+  if (b.dataset.p) { const p = b.dataset.p, all = S.people.size === PEOPLE.length;
+    if (p === "__all") S.people = new Set(PEOPLE);
+    else if (all) S.people = new Set([p]);
+    else if (S.people.has(p)) { S.people.delete(p); if (!S.people.size) S.people = new Set(PEOPLE); }
+    else S.people.add(p); }
+  else if (b.dataset.d) S.day = b.dataset.d;
+  else if (b.dataset.k) S[b.dataset.k] = null;
+  else if (b.id === "reset") Object.assign(S, {people: new Set(PEOPLE), day: "All", range: null, wd: null, pb: null, weather: null, act: null, hab: null});
+  update();
+});
+
+// ---- helpers ----
+const svgOf = id => { const fig = $id(id); const svg = d3.select(fig).select("svg"); svg.selectAll("*").remove();
+  return {svg, W: fig.clientWidth, H: fig.clientHeight}; };
+const perDay = rs => { const g = d3.rollup(rs, v => d3.sum(v, r => r.s), r => r.p, r => r.date); let t = 0, n = 0;
+  for (const m of g.values()) for (const v of m.values()) { t += v; n++; } return n ? t / n : NaN; };
+const fr = v => (Math.abs(v) < .005 ? 0 : v).toFixed(2);
+const rho = (a, b) => { const rk = x => { const o = x.map((v, i) => [v, i]).sort((p, q) => p[0] - q[0]), r = Array(x.length);
+    for (let i = 0; i < o.length;) { let j = i; while (j + 1 < o.length && o[j + 1][0] === o[i][0]) j++; for (let k = i; k <= j; k++) r[o[k][1]] = (i + j) / 2 + 1; i = j + 1; } return r; };
+  const A = rk(a), B = rk(b), ma = d3.mean(A), mb = d3.mean(B); let n = 0, x = 0, y = 0;
+  for (let i = 0; i < A.length; i++) { n += (A[i] - ma) * (B[i] - mb); x += (A[i] - ma) ** 2; y += (B[i] - mb) ** 2; } return n / Math.sqrt(x * y); };
+const stepScale = () => d3.scaleLinear([0, 2500, 5000, 8000], [css("--s0"), css("--s1"), css("--s2"), css("--s3")]).clamp(true);
+
+// ---- tiles ----
+function tiles() {
+  const r = sel(), nDays = new Set(r.map(x => x.p + x.date)).size;
+  const studyShare = r.length ? r.filter(x => x.act === "Studying").length / r.length : NaN;
+  const part = S.pb || S.weather || S.act || S.hab; // filters that pick out parts of a day
+  const t = [part ? [r.length ? fmt(d3.mean(r, x => x.s)) : "–", "avg steps per matching block"] : [fmt(perDay(r)), "steps per person per day"],
+             part ? [r.length ? fmt1(d3.mean(r, x => x.ex) * 60) + " min" : "–", "exercise per matching block"]
+                  : [nDays ? fmt1(d3.sum(r, x => x.ex) / nDays * 7) + " h" : "–", "exercise per person per week"],
+             [isNaN(studyShare) ? "–" : Math.round(studyShare * 100) + "%", "of blocks mainly studying"],
+             [fmt(r.length), "blocks match filters"]];
+  $id("tiles").innerHTML = t.map(([b, s]) => `<div class="tile"><b>${b}</b><span>${s}</span></div>`).join("");
+}
+
+// ---- overview planner grid (brushable); a small gap separates each day ----
+function timeline() {
+  const {svg, W, H} = svgOf("timeline"), small = W < 640;
+  const m = {t: 30, r: 8, b: small ? 18 : 32, l: small ? 50 : 60}, iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const D = dates.length, dg = small ? 2 : 4, cw = (iw - (D - 1) * dg) / (D * 3), dw = 3 * cw, step = dw + dg;
+  const rh = ih / PEOPLE.length, y = p => m.t + PEOPLE.indexOf(p) * rh, sc = stepScale();
+  const dx = i => m.l + i * step, bx = r => dx(dates.indexOf(r.date)) + r.b * cw;
+  const g = svg.append("g");
+  // weather: one icon per stretch of identical weather, with a thin bracket showing how long it lasted
+  const wb = d3.rollups(rows, v => v[0], r => r.date + "|" + r.b).map(d => d[1]).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.b - b.b);
+  const runs = []; wb.forEach(r => { const last = runs[runs.length - 1]; if (last && last.w === r.w) last.to = r; else runs.push({w: r.w, from: r, to: r}); });
+  const by = m.t - 6, isz = Math.min(13, Math.max(9, cw * 1.5));
+  runs.forEach(u => {
+    const x0 = bx(u.from) + 1, x1 = bx(u.to) + cw - 1, mid = (x0 + x1) / 2, gr = g.append("g");
+    gr.append("path").attr("d", `M${x0},${by - 3}V${by}H${x1}V${by - 3}`).attr("fill", "none").attr("stroke", "var(--muted)").attr("stroke-width", 1);
+    wIcon(gr, u.w, mid, by - 11, isz);
+    gr.append("rect").attr("x", x0 - 1).attr("y", by - 19).attr("width", Math.max(x1 - x0 + 2, isz)).attr("height", 20).attr("fill", "transparent")
+      .on("mousemove", e => show(e, `Weather: <b>${esc(u.w)}</b><br>${esc(fdate(u.from.date))}, ${BL[u.from.b].toLowerCase()}${u.from === u.to ? "" : ` → ${esc(fdate(u.to.date))}, ${BL[u.to.b].toLowerCase()}`}`)).on("mouseleave", hide);
+  });
+  // cells
+  const inBrush = r => !S.range || (r.date >= S.range[0] && r.date <= S.range[1]);
+  g.selectAll("rect.c").data(rows).join("rect").attr("x", r => bx(r) + .5).attr("y", r => y(r.p) + 1)
+    .attr("width", Math.max(cw - 1, .5)).attr("height", rh - 2).attr("rx", 1.5)
+    .attr("fill", r => sc(r.s)).attr("opacity", r => pass(r, "range") ? (inBrush(r) ? 1 : .35) : .08)
+    .on("mousemove", (e, r) => show(e, recTip(r))).on("mouseleave", hide);
+  PEOPLE.forEach(p => g.append("text").attr("x", m.l - 8).attr("y", y(p) + rh / 2 + 4).attr("text-anchor", "end")
+    .attr("class", S.people.has(p) ? "strong" : "").text(p));
+  // week separators (in the gap before each Monday) + day labels
+  dates.forEach((d, i) => { const dt = new Date(d + "T12:00");
+    if (dt.getDay() === 1 && i > 0) g.append("line").attr("x1", dx(i) - dg / 2).attr("x2", dx(i) - dg / 2).attr("y1", m.t - 2).attr("y2", m.t + ih).attr("stroke", "var(--ink)").attr("stroke-width", 1.2);
+    if (!small || i % 2 === 0) g.append("text").attr("x", dx(i) + dw / 2).attr("y", m.t + ih + 14).attr("text-anchor", "middle").attr("font-size", 10).text(d3.timeFormat(small ? "%-d" : "%a")(dt));
+    if (!small && i % 7 === 0) g.append("text").attr("x", dx(i)).attr("y", m.t + ih + 28).attr("class", "ink").text(d3.timeFormat("%b %-d")(dt)); });
+  // brush on dates (snaps to whole days)
+  const dayAt = px => Math.max(0, Math.min(D - 1, Math.floor((px - m.l + dg / 2) / step)));
+  const brush = d3.brushX().extent([[m.l, m.t], [m.l + iw, m.t + ih]]).on("end", ({selection, sourceEvent}) => {
+    if (!sourceEvent) return;
+    if (!selection) { S.range = null; update(); return; }
+    S.range = [dates[dayAt(selection[0])], dates[dayAt(selection[1] - 1)]]; update(); });
+  const bg = svg.append("g").call(brush);
+  bg.selectAll(".selection").attr("fill", "var(--accent)").attr("fill-opacity", .08).attr("stroke", "var(--accent)");
+  bg.select(".overlay").on("mousemove.tip", function (e) { const [mx, my] = d3.pointer(e, this);
+    const i = Math.floor((mx - m.l) / step), within = mx - m.l - i * step, p = PEOPLE[Math.floor((my - m.t) / rh)];
+    const r = within <= dw && rows.find(r => r.p === p && r.date === dates[i] && r.b === Math.floor(within / cw)); r ? show(e, recTip(r)) : hide(); }).on("mouseleave.tip", hide);
+  if (S.range) bg.call(brush.move, [dx(dates.indexOf(S.range[0])) - dg / 2, dx(dates.indexOf(S.range[1])) + dw + dg / 2]);
+}
+
+// ---- Q1 rhythm strips: every block as a dot; one group per person, one strip per time of day ----
+function swarm() {
+  const {svg, W, H} = svgOf("swarm"), r = sel("pb"), people = PEOPLE.filter(p => S.people.has(p));
+  const m = {t: 16, r: 4, b: 36, l: 38}, gg = W < 560 ? 16 : 28;
+  const gw = (W - m.l - m.r - gg * (people.length - 1)) / Math.max(people.length, 1), sw = gw / 3, ih = H - m.t - m.b;
+  const maxS = Math.max(6000, d3.quantile(rows.map(q => q.s).sort(d3.ascending), .99));
+  const y = d3.scaleLinear([0, maxS], [H - m.b, m.t]).clamp(true).nice(), sc = stepScale();
+  const big = $id("swarm").closest(".card").classList.contains("on"); // expanded popup keeps the larger dots
+  const rad = big ? Math.max(1.8, Math.min(3.2, sw / 11)) : Math.max(1.3, Math.min(2.2, sw / 15)), gx = i => m.l + i * (gw + gg);
+  const short = sw >= 34 ? ["Morn", "Aft", "Eve"] : ["M", "A", "E"];
+  svg.append("g").selectAll("line").data(y.ticks(4)).join("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y).attr("y2", y).attr("stroke", "var(--line)");
+  svg.append("g").selectAll("text").data(y.ticks(4)).join("text").attr("x", m.l - 6).attr("y", d => y(d) + 4).attr("text-anchor", "end").text(d => d3.format("~s")(d));
+  svg.append("text").attr("transform", `translate(9,${m.t + ih / 2}) rotate(-90)`).attr("text-anchor", "middle").attr("class", "ink").attr("font-size", 10).text("steps per block →");
+  const peaks = [];
+  people.forEach((p, pi) => {
+    const cells = BL.map((_, b) => { const v = r.filter(q => q.p === p && q.b === b); return {b, v, md: d3.median(v, q => q.s)}; });
+    const peak = cells.some(c => c.md != null) ? d3.maxIndex(cells, c => c.md ?? -1) : -1;
+    if (peak >= 0) peaks.push([p, BL[peak]]);
+    const x0 = gx(pi);
+    if (pi > 0) svg.append("line").attr("x1", x0 - gg / 2).attr("x2", x0 - gg / 2).attr("y1", m.t - 4).attr("y2", H - 2)
+      .attr("stroke", "var(--muted)").attr("stroke-opacity", .35).attr("stroke-dasharray", "3,3"); // faint divider between people
+    svg.append("circle").attr("cx", x0 + gw / 2 - p.length * 3.4 - 8).attr("cy", H - 7).attr("r", 4.5).attr("fill", pc(p));
+    svg.append("text").attr("x", x0 + gw / 2 + 2).attr("y", H - 3).attr("text-anchor", "middle").attr("class", "strong").text(p);
+    cells.forEach(c => {
+      const isSel = S.pb && S.pb[0] === p && S.pb[1] === c.b, isPeak = c.b === peak, dim = S.pb && !isSel;
+      const g = svg.append("g").attr("transform", `translate(${x0 + c.b * sw},0)`).style("cursor", "pointer")
+        .on("click", () => { S.pb = isSel ? null : [p, c.b]; update(); });
+      g.append("rect").attr("x", 1).attr("y", m.t - 2).attr("width", sw - 2).attr("height", ih + 4).attr("rx", 4)
+        .attr("fill", isPeak ? pc(p) : "transparent").attr("fill-opacity", isPeak ? .14 : 0)
+        .attr("stroke", isSel ? "var(--accent)" : isPeak ? pc(p) : "none").attr("stroke-width", isSel ? 3 : 1.8)
+        .on("mousemove", e => show(e, `<b>${esc(p)} · ${BL[c.b].toLowerCase()}s</b><br>${c.v.length ? `Median ${fmt(c.md)} steps · ${c.v.length} blocks${isPeak ? `<br>${esc(p)}'s peak time` : ""}` : "No blocks match the filters"}`)).on("mouseleave", hide);
+      g.append("text").attr("x", sw / 2).attr("y", H - m.b + 13).attr("text-anchor", "middle").attr("font-size", 10).attr("class", isPeak ? "strong" : "").text(short[c.b]);
+      // beeswarm: each dot at its step count, nudged sideways until it doesn't overlap
+      const mid = sw / 2, half = sw / 2 - 3 - rad, placed = [];
+      c.v.slice().sort((a, b2) => a.s - b2.s).forEach(q => {
+        const py = y(q.s); let px = mid;
+        for (let k = 0; k < 30; k++) { const o = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * rad * 1.1, tx = mid + o;
+          if (Math.abs(o) > half) continue;
+          if (!placed.some(pp => (pp.x - tx) ** 2 + (pp.y - py) ** 2 < (2 * rad + .5) ** 2)) { px = tx; break; } }
+        placed.push({x: px, y: py, q}); });
+      g.selectAll(null).data(placed).join("circle").attr("cx", d => d.x).attr("cy", d => d.y).attr("r", rad)
+        .attr("fill", css("--s2")).attr("fill-opacity", .75).attr("stroke", css("--s3")).attr("stroke-width", .6).attr("opacity", dim ? .3 : 1) // one blue for every dot: height already shows steps
+        .on("mousemove", (e, d) => show(e, recTip(d.q))).on("mouseleave", hide);
+      if (c.md != null) g.append("line").attr("x1", 3).attr("x2", sw - 3).attr("y1", y(c.md)).attr("y2", y(c.md))
+        .attr("stroke", "var(--ink)").attr("stroke-width", 2.5).attr("stroke-linecap", "round").attr("opacity", dim ? .4 : 1).style("pointer-events", "none");
+    });
+  });
+  $id("f-q1").textContent = peaks.length ? "Each dot is one real block, so you can see how steady each peak is." : "";
+}
+
+// ---- Q2 dumbbell ----
+function dumbbell() {
+  const {svg, W, H} = svgOf("dumbbell"), m = {t: 22, r: W < 600 ? 54 : 24, b: 26, l: 56}, r = sel("day");
+  const people = PEOPLE.filter(p => S.people.has(p));
+  const d = people.map(p => ({p, c: perDay(r.filter(q => q.p === p && q.cls)), f: perDay(r.filter(q => q.p === p && !q.cls)),
+    nc: new Set(r.filter(q => q.p === p && q.cls).map(q => q.date)).size, nf: new Set(r.filter(q => q.p === p && !q.cls).map(q => q.date)).size}));
+  const x = d3.scaleLinear([0, Math.max(12000, d3.max(d, v => Math.max(v.c || 0, v.f || 0)) * 1.08)], [m.l, W - m.r]).nice();
+  const y = d3.scaleBand(people, [m.t, H - m.b]).padding(.3);
+  svg.append("g").selectAll("line").data(x.ticks(6)).join("line").attr("x1", x).attr("x2", x).attr("y1", m.t - 6).attr("y2", H - m.b).attr("stroke", "var(--line)");
+  svg.append("g").selectAll("text").data(x.ticks(6)).join("text").attr("x", x).attr("y", H - 8).attr("text-anchor", "middle").text(v => d3.format("~s")(v));
+  svg.append("line").attr("x1", x(10000)).attr("x2", x(10000)).attr("y1", m.t - 6).attr("y2", H - m.b).attr("stroke", "var(--muted)").attr("stroke-dasharray", "4,3");
+  svg.append("text").attr("x", x(10000)).attr("y", m.t - 10).attr("text-anchor", "middle").text("10,000-step goal");
+  const g = svg.selectAll("g.r").data(d).join("g").attr("transform", v => `translate(0,${y(v.p) + y.bandwidth() / 2})`)
+    .on("mousemove", (e, v) => show(e, `<b>${v.p}</b><br>Class days: ${isNaN(v.c) ? "–" : fmt(v.c)} steps/day (${v.nc} days)<br>Free days: ${isNaN(v.f) ? "–" : fmt(v.f)} steps/day (${v.nf} days)`)).on("mouseleave", hide);
+  g.append("text").attr("x", m.l - 10).attr("y", 4).attr("text-anchor", "end").attr("class", "strong").text(v => v.p);
+  g.filter(v => !isNaN(v.c) && !isNaN(v.f)).append("line").attr("x1", v => x(v.c)).attr("x2", v => x(v.f)).attr("stroke", v => pc(v.p)).attr("stroke-width", 4).attr("opacity", .45);
+  g.filter(v => !isNaN(v.c)).append("circle").attr("cx", v => x(v.c)).attr("r", 8).attr("fill", v => pc(v.p)).attr("stroke", "var(--bg)").attr("stroke-width", 2);
+  g.filter(v => !isNaN(v.f)).append("circle").attr("cx", v => x(v.f)).attr("r", 7).attr("fill", "var(--bg)").attr("stroke", v => pc(v.p)).attr("stroke-width", 3);
+  g.filter(v => !isNaN(v.c) && !isNaN(v.f)).append("text").attr("x", v => x(Math.max(v.c, v.f)) + 14).attr("y", 4).attr("class", "ink halo")
+    .text(v => `${v.c >= v.f ? "+" : "−"}${fmt(Math.abs(v.c - v.f))}${W < 600 ? "" : " on class days"}`);
+  const more = d.filter(v => v.c > v.f).map(v => v.p), less = d.filter(v => v.c < v.f).map(v => v.p);
+  $id("f-q2").textContent = d.length ? `More on class days: ${more.join(", ") || "nobody"}. More on free days: ${less.join(", ") || "nobody"}${less.includes("Amira") ? " (barista shifts)" : ""}.` : "";
+}
+
+// ---- Q3 activities: frequency × intensity scatter, every activity named in a side column ----
+function acts() {
+  const r = sel("act");
+  const d = d3.rollups(r, v => ({n: v.length, med: d3.median(v, q => q.s), tot: d3.sum(v, q => q.s)}), q => q.grp).map(([a, v]) => ({a, ...v}));
+  const tipOf = v => `<b>${esc(v.a)}</b><br>${v.n} blocks · median ${fmt(v.med)} steps per block<br>${fmt(v.tot)} steps in total`;
+  const pick = v => { S.act = S.act === v.a ? null : v.a; update(); };
+  const over = (e, v) => { show(e, tipOf(v)); hlWeather(v.a); }, out = () => { hide(); hlWeather(null); };
+  actsScatter(d, pick, over, out);
+  const st = d.find(v => v.a === "Studying"), top = d3.greatest(d, v => v.med);
+  $id("f-q3").textContent = st && top ? `Studying: our most common activity (${st.n} blocks) but only ${fmt(st.med)} steps per block. ${top.a}: most active (${fmt(top.med)}).` : "";
+}
+
+// Scatter: every activity named in a column at the right with a thin leader line to its circle
+const ACT_SHORT = {"Exercising (gym)": "Exercising", "Attending class": "Class"};
+const actName = a => $id("acts").closest(".card").classList.contains("on") || $id("acts").clientWidth >= 420 ? a : (ACT_SHORT[a] || a); // short names only when the chart is narrow
+const textW = (svg, t, fs) => { const n = svg.append("text").attr("font-size", fs).text(t); const w = n.node().getComputedTextLength(); n.remove(); return w; };
+function actsScatter(d, pick, over, out) {
+  $id("acts-how").innerHTML = "Right = more blocks, up = more steps, size = total steps. <b>Click</b> a circle or name to filter.";
+  // expanded popup: names sit right beside each circle; dashboard view: names in a side column with leader lines
+  const big = $id("acts").closest(".card").classList.contains("on");
+  const {svg, W, H} = svgOf("acts"), fs = big ? 12 : W < 420 ? 10 : 11;
+  const lw = big ? 0 : Math.min(W * .45, d3.max(d, v => textW(svg, actName(v.a), fs)) + 6 || 60), m = {t: 10, r: big ? 16 : lw + 22, b: Q3_MB, l: 40};
+  const x = d3.scaleLinear([0, Math.max(20, (d3.max(d, v => v.n) || 0) * 1.1)], [m.l, W - m.r]).nice();
+  const y = d3.scaleLinear(Q3_Y, [H - m.b, m.t]); // same steps range as the weather chart so gridlines line up
+  const rr = d3.scaleSqrt([0, d3.max(d, v => v.tot) || 1], big ? [4, 22] : [3, 15]);
+  svg.append("g").selectAll("line").data(y.ticks(5)).join("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y).attr("y2", y).attr("stroke", "var(--line)");
+  svg.append("g").selectAll("text").data(y.ticks(5)).join("text").attr("x", m.l - 6).attr("y", v => y(v) + 4).attr("text-anchor", "end").text(v => d3.format("~s")(v));
+  svg.append("g").selectAll("text").data(x.ticks(4)).join("text").attr("x", x).attr("y", H - m.b + 16).attr("text-anchor", "middle").text(v => v);
+  svg.append("text").attr("x", (m.l + W - m.r) / 2).attr("y", H - m.b + 32).attr("text-anchor", "middle").attr("class", "ink").text("Blocks spent on it →");
+  svg.append("text").attr("transform", `translate(8,${(m.t + H - m.b) / 2}) rotate(-90)`).attr("text-anchor", "middle").attr("class", "ink").text("Median steps →");
+  // label column: start at each circle's height, then push apart so names never overlap
+  // names use the full height of the chart; spacing shrinks only if there isn't room for all of them
+  const on = v => !S.act || S.act === v.a;
+  if (big) { actsInlineLabels(svg, d, x, y, rr, m, W, H, fs, on, pick, over, out); return; }
+  const lx = W - lw, top = m.t + 4, bot = H - 4, L = d.map(v => ({v, y: y(v.med) + 4})).sort((a, b) => a.y - b.y);
+  const gapY = Math.min(fs + 3, L.length > 1 ? (bot - top) / (L.length - 1) : 99);
+  L.forEach((l, i) => { l.y = Math.max(l.y, top, i ? L[i - 1].y + gapY : top); });
+  for (let i = L.length - 1; i >= 0; i--) L[i].y = Math.min(L[i].y, i === L.length - 1 ? bot : L[i + 1].y - gapY);
+  svg.append("g").selectAll("path").data(L).join("path")
+    .attr("d", l => { const cx = x(l.v.n) + rr(l.v.tot) + 1, cy = y(l.v.med), ex = lx - 6, kx = Math.max(cx + 6, W - m.r + 2);
+      return `M${cx},${cy}L${kx},${cy}L${ex},${l.y - 3.5}`; })
+    .attr("fill", "none").attr("stroke", l => S.act === l.v.a ? "var(--accent)" : "var(--muted)").attr("stroke-opacity", l => on(l.v) ? .45 : .15).attr("stroke-width", 1);
+  const g = svg.selectAll("g.a").data([...d].sort((a, b) => b.tot - a.tot)).join("g").attr("transform", v => `translate(${x(v.n)},${y(v.med)})`).style("cursor", "pointer")
+    .on("click", (e, v) => pick(v)).on("mousemove", over).on("mouseleave", out);
+  g.append("circle").attr("r", v => rr(v.tot)).attr("fill", css("--s2")).attr("fill-opacity", v => on(v) ? .45 : .12)
+    .attr("stroke", v => S.act === v.a ? "var(--accent)" : css("--s3")).attr("stroke-width", v => S.act === v.a ? 3 : 1);
+  svg.append("g").selectAll("text").data(L).join("text").attr("x", lx).attr("y", l => l.y).attr("font-size", fs).style("cursor", "pointer")
+    .attr("class", l => "halo " + (S.act === l.v.a ? "strong" : on(l.v) ? "ink" : "")).text(l => actName(l.v.a))
+    .on("click", (e, l) => pick(l.v)).on("mousemove", (e, l) => over(e, l.v)).on("mouseleave", out);
+}
+// expanded view: each name next to its circle (right side first, else left), nudged up/down to avoid overlapping names
+function actsInlineLabels(svg, d, x, y, rr, m, W, H, fs, on, pick, over, out) {
+  const g = svg.selectAll("g.a").data([...d].sort((a, b) => b.tot - a.tot)).join("g").attr("transform", v => `translate(${x(v.n)},${y(v.med)})`).style("cursor", "pointer")
+    .on("click", (e, v) => pick(v)).on("mousemove", over).on("mouseleave", out);
+  g.append("circle").attr("r", v => rr(v.tot)).attr("fill", css("--s2")).attr("fill-opacity", v => on(v) ? .45 : .12)
+    .attr("stroke", v => S.act === v.a ? "var(--accent)" : css("--s3")).attr("stroke-width", v => S.act === v.a ? 3 : 1);
+  const placed = [], lh = fs + 3;
+  [...d].sort((a, b) => y(a.med) - y(b.med)).forEach(v => {
+    const w = textW(svg, v.a, fs), cx = x(v.n), r = rr(v.tot), base = y(v.med) + fs / 3;
+    const hit = (lx, ly) => placed.some(p => lx < p.x + p.w + 4 && p.x < lx + w + 4 && Math.abs(p.y - ly) < lh);
+    let lx = cx + r + 5; if (lx + w > W - m.r) lx = Math.max(m.l + 2, cx - r - 5 - w);
+    let ly = base;
+    for (const o of [0, -lh, lh, -2 * lh, 2 * lh, -3 * lh, 3 * lh]) { const t = Math.max(m.t + fs, Math.min(H - m.b - 4, base + o)); if (!hit(lx, t)) { ly = t; break; } }
+    placed.push({x: lx, y: ly, w, v}); });
+  svg.append("g").selectAll("text").data(placed).join("text").attr("x", p => p.x).attr("y", p => p.y).attr("font-size", fs).style("cursor", "pointer")
+    .attr("class", p => "halo " + (S.act === p.v.a ? "strong" : on(p.v) ? "ink" : "")).text(p => p.v.a)
+    .on("click", (e, p) => pick(p.v)).on("mousemove", (e, p) => over(e, p.v)).on("mouseleave", out);
+}
+
+// ---- Q3 weather box plot ----
+let hlWeather = () => {};
+// the two Q3 charts share a baseline (same bottom margin) and the same steps range, so their axes line up
+const Q3_MB = 50, Q3_Y = d3.scaleLinear().domain([0, d3.max(rows, q => q.s)]).nice().domain();
+const SMALL = 20; // a weather type with fewer blocks than this is flagged as a small sample
+function weather() {
+  const {svg, W, H} = svgOf("weather"), m = {t: 10, r: 4, b: Q3_MB, l: 40}, r = sel("weather");
+  const W5 = ["Sunny", "Cloudy", "Windy", "Rain", "Snow"];
+  const x = d3.scaleBand(W5, [m.l, W - m.r]).padding(.22), y = d3.scaleLinear(Q3_Y, [H - m.b, m.t]); // shared with the activities chart
+  svg.append("g").selectAll("line").data(y.ticks(5)).join("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y).attr("y2", y).attr("stroke", "var(--line)");
+  svg.append("g").selectAll("text").data(y.ticks(5)).join("text").attr("x", m.l - 6).attr("y", v => y(v) + 4).attr("text-anchor", "end").text(v => d3.format("~s")(v));
+  const st = W5.map(w => { const v = r.filter(q => q.w === w).map(q => q.s).sort(d3.ascending);
+    return {w, n: v.length, q1: d3.quantile(v, .25), md: d3.quantile(v, .5), q3: d3.quantile(v, .75), lo: d3.quantile(v, .05), hi: d3.quantile(v, .95)}; });
+  const g = svg.selectAll("g.b").data(st).join("g").attr("transform", s => `translate(${x(s.w)},0)`).style("cursor", "pointer")
+    .on("click", (e, s) => { S.weather = S.weather === s.w ? null : s.w; update(); })
+    .on("mousemove", (e, s) => show(e, s.n ? `<b>${s.w}</b> · ${s.n} blocks<br>Median ${fmt(s.md)} · middle 50% ${fmt(s.q1)}–${fmt(s.q3)}${s.n < SMALL ? `<br>Small sample (fewer than ${SMALL} blocks): read with care` : ""}` : `<b>${s.w}</b><br>No blocks match`)).on("mouseleave", hide);
+  g.append("rect").attr("x", -4).attr("width", x.bandwidth() + 8).attr("y", m.t).attr("height", H - m.b - m.t).attr("fill", s => S.weather === s.w ? "var(--panel)" : "transparent");
+  const bw = x.bandwidth();
+  g.filter(s => s.n).append("line").attr("x1", bw / 2).attr("x2", bw / 2).attr("y1", s => y(s.lo)).attr("y2", s => y(s.hi)).attr("stroke", "var(--muted)");
+  g.filter(s => s.n).append("rect").attr("y", s => y(s.q3)).attr("height", s => Math.max(1, y(s.q1) - y(s.q3))).attr("width", bw).attr("rx", 3)
+    .attr("fill", css("--s1")).attr("fill-opacity", s => (!S.weather || S.weather === s.w ? .7 : .25) * (s.n < SMALL ? .5 : 1))
+    .attr("stroke", s => S.weather === s.w ? "var(--accent)" : s.n < SMALL ? "var(--muted)" : "none").attr("stroke-width", s => S.weather === s.w ? 2 : 1.2)
+    .attr("stroke-dasharray", s => s.n < SMALL && S.weather !== s.w ? "3,2" : null);
+  g.filter(s => s.n).append("line").attr("x1", 0).attr("x2", bw).attr("y1", s => y(s.md)).attr("y2", s => y(s.md)).attr("stroke", "var(--ink)").attr("stroke-width", 2.5);
+  g.each(function (s) { wIcon(d3.select(this), s.w, bw / 2, H - 38, 14); });
+  g.append("text").attr("x", bw / 2).attr("y", H - 20).attr("text-anchor", "middle").attr("class", "strong").text(s => s.w);
+  g.append("text").attr("x", bw / 2).attr("y", H - 6).attr("text-anchor", "middle").attr("class", s => s.n && s.n < SMALL ? "ink" : "").text(s => `n = ${s.n}${s.n && s.n < SMALL ? "*" : ""}`);
+  // points (one per block), jittered with a fixed pattern
+  const pts = svg.append("g").selectAll("circle").data(r).join("circle")
+    .attr("cx", q => x(q.w) + bw / 2 + ((q.i * 37) % 100 / 100 - .5) * bw * .8).attr("cy", q => y(q.s)).attr("r", 2.2)
+    .attr("fill", "var(--ink)").attr("fill-opacity", .28).style("pointer-events", "none");
+  hlWeather = a => pts.attr("fill", q => a && q.grp === a ? "var(--accent)" : "var(--ink)").attr("fill-opacity", q => !a ? .28 : q.grp === a ? .95 : .08).attr("r", q => a && q.grp === a ? 3.5 : 2.2);
+  if (S.act) hlWeather(S.act);
+  const ok = st.filter(s => s.n), lo = d3.least(ok, s => s.n);
+  $id("f-wx").textContent = ok.length > 1 ? `Medians differ by only ${fmt(d3.max(ok, s => s.md) - d3.min(ok, s => s.md))} steps across weather types; what we do matters more.${lo.n < SMALL ? ` ${lo.w} has just ${lo.n} blocks (under ${SMALL} = small sample).` : ""}` : "";
+}
+
+// ---- Q4 energy: diverging stacked bars. Each row = blocks with / without a habit;
+// ratings 1–2 stack left of the neutral line, 4–5 right, and 3 straddles it ----
+const pct = d3.format(".0%");
+// ---- Q4 2×2 split (expanded view only): pick two different habits; blocks split into both / only A / only B / neither ----
+let combo = [null, null];
+const HNAME = ["Workout", "Steps (2.1k+)", "Water (4+ cups)", "Class"];
+function comboUI() {
+  ["cA", "cB"].forEach((id, k) => { const other = combo[1 - k];
+    $id(id).innerHTML = `<option value="">Choose…</option>` + HABITS.map((h, hi) => `<option value="${hi}"${other === hi ? " disabled" : ""}${combo[k] === hi ? " selected" : ""}>${HNAME[hi]}</option>`).join(""); });
+}
+["cA", "cB"].forEach((id, k) => $id(id).addEventListener("change", e => { combo[k] = e.target.value === "" ? null : +e.target.value;
+  if (combo[0] !== null && combo[0] === combo[1]) combo[1 - k] = null; comboUI(); update(); }));
+$id("cX").addEventListener("click", () => { combo = [null, null]; comboUI(); update(); });
+comboUI();
+function energy() {
+  $id("energy-how").innerHTML = "Each bar = all matching blocks (100%). Right of the neutral line = felt energized (4–5); left = drained (1–2). Hover any section; <b>click</b> a row to filter." + ($id("energy").closest(".card").classList.contains("on") ? " * = fewer than 20 blocks." : "");
+  const r = sel("hab"), {svg, W, H} = svgOf("energy"), col = ECOL(), big = $id("energy").closest(".card").classList.contains("on");
+  const fs = big ? 12 : 11, RL = ["1 (drained)", "2", "3 (neutral)", "4", "5 (great)"];
+  // a row = one or more conditions [habit, with?]; normal view = every habit with/without, grouped in pairs
+  const condLabel = ([h, y]) => HABITS[h][y ? 0 : 2], condTest = ([h, y]) => q => HABITS[h][1](q) === y;
+  const mkRow = (conds, grp, up, strong) => { const v = r.filter(q => conds.every(cd => condTest(cd)(q)));
+    const c = [1, 2, 3, 4, 5].map(l => v.filter(q => q.e === l).length), n = v.length;
+    return {conds, label: conds.map((cd, i) => i ? condLabel(cd)[0].toLowerCase() + condLabel(cd).slice(1) : condLabel(cd)).join(", "), n, grp, up, strong, c, p: c.map(x => n ? x / n : 0)}; };
+  const compare = big && combo[0] !== null && combo[1] !== null, [hA, hB] = combo;
+  const items = compare
+    ? [mkRow([[hA, true], [hB, true]], 0, true, true), mkRow([[hA, true], [hB, false]], 0, false, true),
+       mkRow([[hA, false], [hB, true]], 1, true, false), mkRow([[hA, false], [hB, false]], 1, false, false)]
+    : HABITS.flatMap((h, hi) => [mkRow([[hi, true]], hi, true, true), mkRow([[hi, false]], hi, false, false)]);
+  const nGroups = new Set(items.map(it => it.grp)).size;
+  const lw = d3.max(items, it => textW(svg, `${it.label} (${it.n})`, fs)) + 12, m = {t: 40, r: 34, b: 6, l: lw + 42};
+  // fit the scale to the widest lean on each side so bars use the width
+  const L = d3.max(items, it => it.p[0] + it.p[1] + it.p[2] / 2) || .5, R = d3.max(items, it => it.p[3] + it.p[4] + it.p[2] / 2) || .5;
+  const x = d3.scaleLinear([-L, R], [m.l, W - m.r]);
+  const gapF = big ? 1.1 : .6; // extra room between habits in the expanded view for labels outside narrow sections
+  const rowH = Math.min(compare ? 64 : 1e9, (H - m.t - m.b) / (items.length + nGroups * gapF)), bh = Math.min(big ? (compare ? 40 : 28) : 18, rowH * .74);
+  const grpIdx = [...new Set(items.map(it => it.grp))];
+  const used = (items.length + (nGroups - 1) * gapF) * rowH, off = compare ? Math.max(0, (H - m.t - m.b - used) / 2) : 0; // centre the 3 compare rows
+  const yOf = i => m.t + off + (i + grpIdx.indexOf(items[i].grp) * gapF) * rowH;
+  // legend + neutral line
+  const lg = svg.append("g").attr("transform", `translate(${big ? m.l : 0},10)`); let lx = 0;
+  (big ? RL : ["1 drained", "2", "3 neutral", "4", "5 great"]).forEach((t, i) => { lg.append("rect").attr("x", lx).attr("y", -8).attr("width", 12).attr("height", 10).attr("rx", 2).attr("fill", col[i]);
+    lg.append("text").attr("x", lx + 15).attr("y", 1).attr("font-size", 10).attr("class", "ink").text(t); lx += 15 + textW(svg, t, 10) + 10; });
+  svg.append("line").attr("x1", x(0)).attr("x2", x(0)).attr("y1", m.t - 4).attr("y2", H - m.b).attr("stroke", "var(--muted)").attr("stroke-dasharray", "3,3");
+  svg.append("text").attr("x", x(0)).attr("y", m.t - 7).attr("text-anchor", "middle").attr("font-size", 10).text("neutral (3)");
+  const same = (a, b) => a.length === b.length && a.every(([h, y]) => b.some(([h2, y2]) => h === h2 && y === y2));
+  const isSel = it => S.hab && same(S.hab, it.conds);
+  items.forEach((it, i) => {
+    const y0 = yOf(i) + (rowH - bh) / 2, dim = S.hab && !isSel(it);
+    const g = svg.append("g").style("cursor", "pointer").attr("opacity", dim ? .4 : compare && it.n < 20 ? .55 : 1) // small-sample groups fade
+      .on("click", () => { S.hab = isSel(it) ? null : it.conds; update(); });
+    // row hit area + label (hovering the label summarises the whole row)
+    g.append("rect").attr("x", 0).attr("y", yOf(i)).attr("width", W).attr("height", rowH).attr("fill", isSel(it) ? "var(--panel)" : "transparent");
+    g.append("text").attr("x", lw).attr("y", y0 + bh / 2 + 4).attr("text-anchor", "end").attr("font-size", fs).attr("class", isSel(it) || it.strong ? "strong" : "")
+      .text(`${it.label} (${it.n})${it.n && it.n < 20 ? "*" : ""}`)
+      .on("mousemove", e => show(e, `<b>${esc(it.label)}</b> · ${it.n} blocks<br>Felt energized (4–5): <b>${pct(it.p[3] + it.p[4])}</b><br>Neutral (3): ${pct(it.p[2])}<br>Drained (1–2): ${pct(it.p[0] + it.p[1])}${it.n && it.n < 20 ? "<br>Small sample (fewer than 20 blocks): read with care" : ""}`)).on("mouseleave", hide);
+    if (!it.n) return;
+    let left = -(it.p[0] + it.p[1] + it.p[2] / 2), outsideEnd = -1e9;
+    it.p.forEach((pp, k) => { const x0 = left; left += pp; if (pp <= 0) return;
+      const sx = x(x0), sw = Math.max(1, x(x0 + pp) - x(x0) - 1);
+      g.append("rect").attr("x", sx).attr("y", y0).attr("width", sw).attr("height", bh).attr("fill", col[k])
+        .attr("stroke", isSel(it) ? "var(--accent)" : "none").attr("stroke-width", 1.5)
+        .on("mousemove", e => show(e, `<b>${esc(it.label)}</b><br>Rated ${RL[k]}: <b>${it.c[k]}</b> of ${it.n} blocks (${pct(pp)})`)).on("mouseleave", hide);
+      if (!big) return;
+      // expanded view: every section gets its percentage. Inside when it fits (black on light colours, white on dark);
+      // otherwise just outside the bar with a tick, above for "with habit" rows and below for "without" rows
+      const t = pct(pp), tw = textW(svg, t, 10), cxs = sx + sw / 2;
+      if (sw >= tw + 6) {
+        g.append("text").attr("x", cxs).attr("y", y0 + bh / 2 + 4).attr("text-anchor", "middle").attr("font-size", 10)
+          .attr("style", `fill:${d3.lab(col[k]).l > 60 ? "#18201b" : "#ffffff"}`).style("pointer-events", "none").text(t);
+      } else {
+        const up = it.up, lx = Math.max(cxs, outsideEnd + tw / 2 + 4); outsideEnd = lx + tw / 2;
+        const ty = up ? y0 - 4 : y0 + bh + 4, ly = up ? y0 - 8 : y0 + bh + 13;
+        g.append("path").attr("d", `M${cxs},${up ? y0 : y0 + bh}L${cxs},${ty}L${lx},${up ? ty - 1 : ty + 1}`).attr("fill", "none").attr("stroke", "var(--muted)").attr("stroke-width", .8).style("pointer-events", "none");
+        g.append("text").attr("x", lx).attr("y", ly).attr("text-anchor", "middle").attr("font-size", 9.5).attr("class", "ink").style("pointer-events", "none").text(t);
+      }
+    });
+    const lo = it.p[0] + it.p[1], hi = it.p[3] + it.p[4];
+    g.append("text").attr("x", x(-(lo + it.p[2] / 2)) - 4).attr("y", y0 + bh / 2 + 4).attr("text-anchor", "end").attr("font-size", 10).text(pct(lo));
+    g.append("text").attr("x", x(hi + it.p[2] / 2) + 4).attr("y", y0 + bh / 2 + 4).attr("font-size", 10).attr("class", "strong").text(pct(hi));
+  });
+  if (compare) { const [both, onlyA, onlyB, neither] = items, e = it => it.n ? pct(it.p[3] + it.p[4]) : "–", sm = it => it.n && it.n < 20 ? "*" : "";
+    const a = HABITS[hA], b = HABITS[hB];
+    $id("f-q4").textContent = `${a[0]}: energized in ${e(both)}${sm(both)} with ${b[0].toLowerCase()} vs ${e(onlyA)}${sm(onlyA)} with ${b[2].toLowerCase()}. ${a[2]}: ${e(onlyB)}${sm(onlyB)} vs ${e(neither)}${sm(neither)}.${[both, onlyA, onlyB, neither].some(it => sm(it)) ? " * = fewer than 20 blocks." : ""}`;
+    return; }
+  const gap = items.filter(it => it.strong).map((it, k) => [HABITS[k][0], (it.p[3] + it.p[4]) - (items[2 * k + 1].p[3] + items[2 * k + 1].p[4]), it, items[2 * k + 1]]);
+  const best = d3.greatest(gap, g => g[1]);
+  $id("f-q4").textContent = best && best[2].n && best[3].n ? `${best[0]}: we felt energized in ${pct(best[2].p[3] + best[2].p[4])} of blocks, vs ${pct(best[3].p[3] + best[3].p[4])} without. The other habits move it by ${gap.filter(g => g !== best).map(g => Math.abs(Math.round(g[1] * 100))).join(", ")} points.` : "";
+}
+
+
+// ---- maximize / restore a card; filters keep working while it is big ----
+const gridEl = root.querySelector(".grid");
+const scrim = document.createElement("div"); scrim.className = "scrim"; root.querySelector(".dash").append(scrim);
+let ph = null; // placeholder keeps the popped-out card's slot so the grid doesn't reflow
+const setMax = card => {
+  const open = root.querySelector(".card.on");
+  if (open) { open.classList.remove("on"); const b = open.querySelector(".mx"); b.title = "Maximize"; b.setAttribute("aria-label", "Maximize: " + open.querySelector("h3").textContent); }
+  if (ph) { ph.remove(); ph = null; }
+  gridEl.classList.toggle("max", !!card); scrim.classList.toggle("show", !!card);
+  if (card) { ph = document.createElement("div"); ph.className = "ph " + card.className; ph.style.visibility = "hidden";
+    card.before(ph); card.classList.add("on"); const b = card.querySelector(".mx"); b.title = "Restore"; b.setAttribute("aria-label", "Restore: " + card.querySelector("h3").textContent); }
+  update(); (card || open)?.querySelector(".mx")?.focus();
+};
+scrim.addEventListener("click", () => setMax(null));
+gridEl.addEventListener("click", e => { const b = e.target.closest(".mx"); if (!b) return; const card = b.closest(".card"); setMax(card.classList.contains("on") ? null : card); });
+root.addEventListener("keydown", e => { if (e.key === "Escape" && gridEl.classList.contains("max")) setMax(null); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && root.isConnected && gridEl.classList.contains("max") && !root.contains(document.activeElement)) setMax(null); });
+
+const figSizes = () => [...root.querySelectorAll(".fig")].map(f => f.clientWidth + "x" + f.clientHeight).join();
+function update(again) {
+  const before = figSizes();
+  hide(); controls(); tiles(); timeline(); swarm(); dumbbell(); weather(); acts(); energy();
+  if (!again && figSizes() !== before) update(true); // finding text changed a card's layout: redraw once at the new size
+}
+let lastW = 0, lastH = 0;
+const ro = new ResizeObserver(() => { const w = root.clientWidth, h = window.innerHeight; if (w === lastW && h === lastH) return; lastW = w; lastH = h; clearTimeout(ro.t); ro.t = setTimeout(() => update(), 120); });
+ro.observe(root);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => update());
+
+}
+
+</script></body></html>
